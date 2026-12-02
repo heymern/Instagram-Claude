@@ -1,0 +1,7 @@
+# Video files stay on this computer only (patient footage + large files).
+# The folders themselves are kept via .gitkeep.
+raw/*
+references/*
+exports/*
+review/*
+!*/.gitkeep
