@@ -1,76 +1,77 @@
-# Weekly plan: week of Dec 7, 2026
+# Weekly plan: this week, Dec 2–6, 2026
 
-Account: @nuveauplasticsurgery. Post each one as a collab with the person in it
-(@dr.lee_htx, @laserexperthouston, @luxeskinbymari, @thefoundationmethodbyerica).
+Account: @nuveauplasticsurgery. Post each one as a collab with the person in it.
 Times are Houston (Central). Built from voice.md and swipe.md (Nov 12).
+Everything here can be filmed this week on a phone, with no patient consent
+needed. The breast aug result (needs consent) moves to next week.
 
 ```
-MON  Dec 7   engage only (20 min, list below)
-TUE  Dec 8   6:30pm  REEL      TEACH    #16 Verbatim Question  Randy + Dr. Lee: implant sizes patients ask for
-WED  Dec 9   stories only + engage
-THU  Dec 10  6:30pm  CAROUSEL  OFFER    #19 The Deadline       Holiday time off = recovery time. Book your consult
-FRI  Dec 11  7:00pm  REEL      STORY    new: "When…" meme      Dr. Lee + Hilal in the OR
-SAT  Dec 12  11:00am REEL      PROOF    #13 Before And After   Breast aug result, implant details on screen
-SUN  Dec 13  6:00pm  REEL      OPINION  #3  Nobody Tells You   Eyelid lift: it's the fat, not just the skin
+WED  Dec 2   stories + engage (question box tonight)
+THU  Dec 3   6:30pm  REEL      TEACH    #16 Verbatim Question  Randy + Dr. Lee: "Can I be a full C?"
+FRI  Dec 4   7:00pm  REEL      STORY    new: "When…" meme      Dr. Lee + Hilal in the OR
+SAT  Dec 5   11:00am CAROUSEL  OFFER    #19 The Deadline       Holiday time off = surgery time (slides ready)
+SUN  Dec 6   6:00pm  REEL      OPINION  #3  Nobody Tells You   Eyelid lift: it's the fat, not just the skin
 ```
 
-## The posts
+## WED: stories tonight
 
-**TUE · Teach · Reel · Randy + Dr. Lee**
-- Why: implant-size reels were the strongest pattern in the swipe file (13–23x).
-- Hook (#16): *"'Can I be a full C?' Dr. Lee gets this every week."*
-- Randy holds up implants of different sizes; Dr. Lee reacts and explains
-  in plain words why cc isn't a cup size and why body width matters.
-- Close: "Have questions about breast augmentation? We're always happy to walk
-  you through it."
+Question box: **"What do you want to ask Dr. Lee about breast implants?"**
+Screenshot the best answers. Thursday's reel can answer one, and next week
+gets more.
 
-**THU · Offer · Carousel · Randy (med spa) / Beatrice (surgery)**
-- Angle: a lot of patients use time off over the holidays to recover.
-- Hook (#19): *"Off work over the holidays? That's when a lot of our patients
-  schedule surgery."*
-- Slides: 1 hook · 2 what's realistic to recover from in that window
-  (Dr. Lee to confirm) · 3 how booking works: consult, deposit, date ·
-  4 {{December med spa offer, if any}} · 5 "Book through the link in our bio."
-- Dr. Lee must check every recovery timeline before this goes out.
+## THU: Teach reel, Randy + Dr. Lee (~30 sec)
 
-**FRI · Story · Reel · Dr. Lee + Hilal**
-- Why: "When…" captions over real OR footage beat their account norms by 6–463x.
-- On-screen: *"When Hilal hands Dr. Lee the instrument before he even asks"*
-- 7–10 seconds, raw footage, trending audio. No patient identifiable.
+On screen (first 2 seconds): **"Can I be a full C?" Dr. Lee gets this every week.**
 
-**SAT · Proof · Reel · Dr. Lee**
-- Why: a result with the implant details on screen was 23x its account's norm.
-- On-screen: *"Placement: under the muscle. Implant: cohesive gel. Size:
-  {{cc}}. Dr. Edward Lee, Houston."*
-- Needs the patient's written consent for social media.
+> **Randy** (holding two implants): Dr. Lee, a patient asks, "Can I be a full C?" What do you tell her?
+> **Dr. Lee:** So, cup size isn't really how we measure. Every bra brand fits differently. We measure the width of your chest, and that tells us which implants fit you.
+> **Randy:** So this one versus this one?
+> **Dr. Lee:** Same size can look very different on two people. That's why we go through sizing together at your consult.
+> **Randy:** Have questions about breast augmentation? We're always happy to walk you through it.
 
-**SUN · Opinion · Reel · Dr. Lee voiceover**
-- Position from voice.md: a good eyelid lift isn't only removing skin.
-- Hook (#3): *"Nobody tells you that heavy eyelids are often fat, not just skin."*
-- Use the existing blepharoplasty footage and voiceover.
+Caption:
+> "Can I be a full C?" 🤔 Dr. Lee hears this every week. The answer starts with your chest width, not a cup size. Have questions about breast augmentation? We're always happy to walk you through it. Book a consult through the link in our bio.
 
-## Stories
+Film it: Dr. Lee seated, Randy standing beside him, phone vertical at eye level, quiet room. Two takes is plenty.
 
-Every day, 3–5 frames. Mon: behind the scenes. **Wed: question box "Ask
-Dr. Lee anything about eyelid surgery"** (it warms up Sunday's reel). Fri:
-poll from the OR reel. Repost every collab to the staff accounts' stories.
+## FRI: Story reel, Dr. Lee + Hilal (7–10 sec)
+
+On screen: **"When Hilal hands Dr. Lee the instrument before he even asks"**
+
+Shot: Dr. Lee reaches out without looking, and Hilal already has it there.
+Dr. Lee nods. Add a trending audio. Film so no patient is identifiable.
+
+Caption:
+> Every surgeon needs a Hilal 😂 #houstonplasticsurgeon
+
+## SAT: Offer carousel (slides are made)
+
+Files: `instagram/posts/2026-12-holiday-carousel/slide-1.png` to `slide-4.png`
+
+Caption:
+> Off work over the holidays? That's when a lot of our patients schedule surgery. Start with a consult with Dr. Lee, and he'll build a plan around your recovery time and your break. Book through the link in our bio.
+
+## SUN: Opinion reel, Dr. Lee voiceover (~30 sec)
+
+Use the existing upper blepharoplasty footage.
+
+On screen: **"Nobody tells you that heavy eyelids are often fat, not just skin."**
+
+> **Dr. Lee (voiceover):** When people think eyelid lift, they think we just take off skin. But see this here? That's the inner fat. There's quite a bit of it, and it's what makes this area look heavy. So we tease it out and take it out, then close the skin. Stitches stay in about five to seven days, and that's it.
+
+Caption:
+> An eyelid lift isn't only about extra skin. Often it's the fat underneath that makes your eyes look heavy or tired. Dr. Lee explains. Questions about eyelid surgery? We're always happy to walk you through it.
 
 ## Engagement round, 20 min a day, before posting
 
-Reach (bigger Houston-area accounts, comment early):
-- @sarahinjects
-- @ciaravino.total.beauty
-- @drkristyhamilton
-- @contouredbydrcourtney
-- {{one Houston lifestyle or local media account}}
+- Reach: @sarahinjects, @ciaravino.total.beauty, @drkristyhamilton,
+  @contouredbydrcourtney, {{one Houston lifestyle account}}
+- Peers: @myhoustonsurgeons, @drrothplasticsurgery, @acps_plasticsurgery
+- Buyers: {{2 people who asked about a consult}}
 
-Peers (same size, same field):
-- @myhoustonsurgeons
-- @drrothplasticsurgery
-- @acps_plasticsurgery
+## Next week (Dec 7–13), to plan on Monday
 
-Buyers:
-- {{2 people who asked about a consult in comments or DMs}}. Comment on their
-  posts for a few weeks before any DM, and never pitch in a comment.
-
-Hand this list to `/ig-comment`.
+- PROOF: breast aug result with implant details on screen (needs written
+  consent and the cc)
+- A med spa reel for Elena or Maria so their accounts stay current
+- Answers to Wednesday's question box
