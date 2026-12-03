@@ -271,3 +271,15 @@ and what changed. Notes here override the rules above. -->
 - Breast uncovered in surgery footage: punch in on the doctor, or cover the
   line with a result photo or clip that has the N stickers. Don't stick
   circles on moving footage (looks cheap). Crop removed tissue out of frame.
+
+### 2026-12-03 - Dr. Lee, drafts 3 and 4
+- Structure the user preferred for a surgery-day explainer: open on the
+  doctor introducing the procedure ("Today we're doing a..."), then the
+  explanation, then "So we're done" after surgery, then the strongest
+  line over the best result shot, then product details, then the ending.
+  Don't repeat the procedure recap after surgery if the intro covered it.
+- Result shots: pick the most symmetrical front-on view (compare where the
+  N stickers sit from the midline). The user notices when one side points
+  outward.
+- No topic title at the top for this kind of video ("not needed"). Only add
+  one if the user asks.
