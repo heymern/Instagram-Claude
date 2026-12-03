@@ -295,3 +295,10 @@ and what changed. Notes here override the rules above. -->
   running across the change (no cut, no fade), so only real edits are heard.
 - Remove lines where the speaker repeats a point already made, even if it
   is a strong line (the "pull" line was dropped for this reason).
+
+### 2026-12-03 - Dr. Lee, draft 6
+- The ending felt rushed and captions were hard to catch. Let the last
+  lines play at the speaker's natural pace (keep short pauses and small
+  fillers), aim for each caption to stay up at least ~1 s, merge a lone
+  short word into the line before it, and let the final caption linger
+  about 1 s into the end card before the logo comes in.
