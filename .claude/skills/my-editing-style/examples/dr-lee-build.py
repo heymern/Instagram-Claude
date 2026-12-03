@@ -40,6 +40,23 @@ DOC_LEE_TIGHT = crop(540, 960, 0, 80)      # 1.33x punch-in on Dr. Lee
 DOC_LEE_XTIGHT = crop(480, 853, 0, 110)    # 1.5x, keeps breast out of frame
 DOC_7631 = crop(480, 853, 0, 20)           # 1.5x, crops out tissue and breast
 DOC_7642_PUNCH = crop(576, 1024, 0, 20)    # 1.25x on Dr. Lee
+SIDE_CROP = crop(520, 924, 200, 0)         # side-by-side, tissue tray below y=930
+
+# Nipple positions in IMG_7631 source pixels (720x1280), read off gridded
+# frames: (source time, x, y). Two tracks: sizer side, lift-only side.
+NIPPLE_TRACKS = [
+    # re-measured at full size (draft 8b): 8.2, 9.0, 9.7, 10.0, 10.3, 10.6,
+    # 10.9, 11.2 are measured; the rest are in between
+    [(8.0, 446, 697), (8.2, 416, 697), (8.4, 389, 697), (8.6, 351, 697),
+     (8.8, 331, 697), (9.0, 315, 697), (9.2, 300, 692), (9.4, 292, 688),
+     (9.7, 290, 683), (10.0, 292, 700), (10.3, 300, 695), (10.6, 315, 690),
+     (10.9, 335, 686), (11.2, 344, 670), (11.4, 350, 670)],
+    [(8.0, 740, 720), (8.2, 717, 720), (8.4, 681, 716), (8.6, 643, 713),
+     (8.8, 623, 711), (9.0, 591, 710), (9.2, 572, 710), (9.4, 575, 710),
+     (9.7, 582, 710), (10.0, 581, 720), (10.3, 584, 719), (10.6, 618, 710),
+     (10.9, 643, 710), (11.2, 659, 710), (11.4, 665, 710)],
+]
+BLUR_D = 160   # blur patch diameter, source px (areola is ~70-90 px)
 
 # (audio clip, a_start, a_end, visual)
 #   visual = ("same", crop)                       picture from the audio clip
@@ -57,9 +74,12 @@ SEGMENTS = [
     ("IMG_7631", 3.13, 8.02, ("video", "IMG_7639", 0.30, FULL)),
     # Draft 7: "...lift alone" ran straight into "As you can see" - give it a
     # breath of the room's own background sound (from his pause at 8.78).
-    ("IMG_7631", 8.78, 9.08, ("photo", "photo_2.jpg", 1.00, 1.01, "fuller")),
-    ("IMG_7631", 8.02, 8.78, ("photo", "photo_2.jpg", 1.01, 1.03, "fuller")),
-    ("IMG_7631", 9.08, 11.20, ("photo", "photo_2.jpg", 1.03, 1.08, "fuller")),
+    # Draft 8: show the real side-by-side (sizer one side, lift alone the
+    # other) from 7631 8.02-11.20, nipples blurred, tray cropped out. Picture
+    # runs continuously; "fullness up here" lands on his actual hand gesture.
+    ("IMG_7631", 8.78, 9.08, ("blurvid", "IMG_7631", 8.02, SIDE_CROP)),
+    ("IMG_7631", 8.02, 8.78, ("blurvid", "IMG_7631", 8.32, SIDE_CROP)),
+    ("IMG_7631", 9.08, 11.20, ("blurvid", "IMG_7631", 9.08, SIDE_CROP)),
     ("IMG_7631", 11.20, 12.74, ("video", "IMG_7635", 5.00, FULL)),
     ("IMG_7631", 14.33, 15.34, ("video", "IMG_7635", 6.54, FULL)),
     # WRAP-UP
@@ -128,6 +148,37 @@ def photo_filter(z0, z1, dur):
             "eq=contrast=1.03:saturation=1.03,format=yuv420p")
 
 
+def lerp_expr(keys, idx, v0):
+    """Piecewise-linear ffmpeg expression of segment-local t (source = v0+t)."""
+    pts = [(k[0] - v0, k[idx]) for k in keys]
+    expr = f"{pts[-1][1]}"
+    for (t0, a), (t1, b) in reversed(list(zip(pts, pts[1:]))):
+        expr = f"if(lt(t\\,{t1:.3f})\\,{a}+({b}-{a})*(t-({t0:.3f}))/{t1 - t0:.3f}\\,{expr})"
+    return f"if(lt(t\\,{pts[0][0]:.3f})\\,{pts[0][1]}\\,{expr})"
+
+
+def blur_chain(v0):
+    """Soft round blur patches that follow each nipple track."""
+    r = BLUR_D // 2
+    n = len(NIPPLE_TRACKS)
+    parts = [f"split={n + 1}[base]" + "".join(f"[p{i}]" for i in range(n))]
+    for i, keys in enumerate(NIPPLE_TRACKS):
+        x, y = lerp_expr(keys, 1, v0), lerp_expr(keys, 2, v0)
+        parts.append(
+            f"[p{i}]crop={BLUR_D}:{BLUR_D}:x={x}-{r}:y={y}-{r},"
+            f"gblur=sigma=24,format=rgba,"
+            f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+            f"a='255*clip(({r}-hypot(X-{r},Y-{r}))/22,0,1)'[q{i}]")
+    prev = "base"
+    for i, keys in enumerate(NIPPLE_TRACKS):
+        x, y = lerp_expr(keys, 1, v0), lerp_expr(keys, 2, v0)
+        out = f"o{i}"
+        parts.append(f"[{prev}][q{i}]overlay=x={x}-{r}:y={y}-{r}:eval=frame[{out}]")
+        prev = out
+    parts.append(f"[{prev}]null")
+    return ";".join(parts)
+
+
 def build_segments():
     """Video-only segments + separate PCM audio segments.
 
@@ -164,21 +215,25 @@ def build_segments():
         afilt = ",".join(fades) or "anull"
         audio_in = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
         if vis[0] == "same":
-            vin = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
+            vin = ["-ss", f"{a0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{aclip}.mp4")]
             vf = vis[1] + FINISH
         elif vis[0] == "zoom":
             # smooth ease-out push-in anchored left/upper on the speaker
             _, z0, z1, ramp = vis
             n = round(ramp * FPS)
-            vin = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
+            vin = ["-ss", f"{a0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{aclip}.mp4")]
             vf = (f"scale=1440:2560:flags=lanczos,"
                   f"zoompan=z='{z0}+({z1}-{z0})*(1-pow(1-min(1,in/{n}),3))':"
                   f"x=0:y='(ih-ih/zoom)*0.25':d=1:s={W}x{H}:fps={FPS},"
                   "hqdn3d=1.5:1.2:4:4,unsharp=5:5:0.55:5:5:0.0,"
                   "eq=contrast=1.04:saturation=1.03,format=yuv420p")
+        elif vis[0] == "blurvid":
+            _, vclip, v0, c = vis
+            vin = ["-ss", f"{v0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{vclip}.mp4")]
+            vf = blur_chain(v0) + "," + c + FINISH
         elif vis[0] == "video":
             _, vclip, v0, c = vis
-            vin = ["-ss", f"{v0}", "-t", f"{dur}", "-i", str(RAW / f"{vclip}.mp4")]
+            vin = ["-ss", f"{v0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{vclip}.mp4")]
             vf = c + FINISH
         else:
             _, pfile, z0, z1, _g = vis

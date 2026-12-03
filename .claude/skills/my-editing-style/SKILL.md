@@ -317,3 +317,17 @@ and what changed. Notes here override the rules above. -->
 ### 2026-12-03 - Dr. Lee, FINAL approved (draft 7)
 - Approved as final. Reuse `examples/dr-lee-build.py` as the starting point
   for the next surgery-day explainer.
+
+### 2026-12-03 - Dr. Lee, final revised (draft 8)
+- The edit dropped the shot that proves the point (sizer on one side, lift
+  alone on the other), so the explanation didn't make sense. If the speaker
+  says "as you can see" or points at a difference, SHOW that exact footage
+  at that moment, synced to his gesture. Never cover the key demonstration
+  with B-roll.
+- For uncovered nipples in that kind of shot: a soft round blur (about 160
+  source px, feathered) that tracks each nipple frame by frame is fine with
+  the user. Measure positions on full-size gridded frames every ~0.3 s; the
+  top of an incision line can look like exposed nipple, so check close up.
+  See `NIPPLE_TRACKS` and `blur_chain()` in `examples/dr-lee-build.py`.
+- Give every video piece a little extra input (~0.25 s) and cut to an exact
+  frame count, or very short pieces lose a frame.
