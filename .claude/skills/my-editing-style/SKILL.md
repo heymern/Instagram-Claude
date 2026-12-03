@@ -11,8 +11,10 @@ mechanics (transcribe, cut, render), this file decides how it should look,
 sound and feel. Where they disagree, this file wins, except video-use's Hard
 Rules, which always apply.
 
-Learned from reference reels in `references/` (3 of 5 analysed; 2 could not
-be downloaded yet) and the user's answers. Approved by the user on 2026-12-03.
+Learned from 5 reference reels in `references/` and the user's answers.
+Two of them (`drive_ref_1.mov`, the facial story, and `drive_ref_2.mp4`,
+the patient testimonial) are Nuveau's own reels: when in doubt, match those.
+Approved by the user on 2026-12-03.
 
 Before every edit: read the **Notes log** at the bottom. Notes there override
 anything above them.
@@ -29,7 +31,7 @@ anything above them.
   rule). Any text written for the video (titles, on-screen lines) follows
   `instagram/voice.md`.
 
-## Two styles (plus anything else)
+## Four styles (plus anything else)
 
 The practice posts many kinds of video. Pick the style from the footage, say
 which one in the strategy, and ask if unsure. For a type not listed, use the
@@ -94,6 +96,38 @@ Explainer rules for captions, brand, sound and look, and invent the rest.
   they will use, cut to its beat (or a stand-in with the same tempo), then
   remove the guide audio before export.
 
+### 3. Treatment story - treatment footage told in written lines
+
+Like Nuveau's own facial reel (`references/drive_ref_1.mov`).
+
+- No one speaks to camera. The story is told in short written lines that
+  build a sentence across shots, e.g. "Googled my symptoms" / "and found
+  out" / "I just needed" / "a Nuveau Glow." then one closing line with the
+  offer or news. Write these lines with `instagram/voice.md` and show them
+  to the user before rendering.
+- Text uses the caption style below but sits a little higher (about 35-45%
+  down the frame) and holds each line for 2-3 s; the closing line can be a
+  short 3-5 line paragraph held about 4-5 s. Brand or treatment name can be
+  the payoff word.
+- Shots: close-ups of the treatment, hands, products, the glow result. A
+  new shot every 2-4 s.
+- Transitions are soft crossfades of about 0.3-0.5 s between shots, not
+  hard cuts.
+- Ends on the logo end card (below), over the final result shot.
+- Total length usually 20-35 s.
+
+### 4. Testimonial - a patient talking about their experience
+
+Like Nuveau's own testimonial (`references/drive_ref_2.mp4`).
+
+- Keep it real: one continuous take as far as possible. Only cut stumbles,
+  false starts and long pauses; no punch-ins, no B-roll, no graphics.
+- Captions in the house style, one line, and payoff words only where the
+  patient lands a clear verdict ("I highly recommend").
+- Open on the strongest line if it is not at the start, otherwise keep the
+  patient's own order.
+- End with a short fade, then the logo end card.
+
 ## Captions
 
 - **Font:** Advercase, file `brand/fonts/Advercase-Demo-Regular.otf`
@@ -103,13 +137,14 @@ Explainer rules for captions, brand, sound and look, and invent the rest.
   "I" capitalised; no full stops at the end of a caption chunk.
 - **Colour:** white `#FFFFFF`, with a soft dark shadow (black at about 60%,
   blurred, no hard outline, no box behind).
-- **Size:** about 80-90 px tall text on a 1080x1920 frame. Must be easy to
-  read on a phone.
-- **Position:** centred horizontally, the caption block centred about 58% down
-  the frame (around chest height), never in the bottom 480 px. Move it up or
-  down if it would cover the face or a graphic.
-- **Chunking:** 1-2 lines, about 2-5 words in total, broken at natural
-  pauses. Each chunk stays on screen at least about 0.35 s.
+- **Size:** about 60-65 px on a 1080x1920 frame: subtle and elegant, like
+  Nuveau's own reels, but still easy to read on a phone. (The user chose this
+  smaller look over a bigger two-line mockup.)
+- **Position:** centred horizontally, about 60% down the frame (just below
+  chest height), never in the bottom 480 px. Move it up or down if it would
+  cover the face or a graphic.
+- **Chunking:** one line of about 2-5 words, broken at natural pauses. Each
+  chunk stays on screen at least about 0.35 s.
 - **Animation:** each chunk comes in with a quick soft blur and fade (about
   0.12-0.15 s); no bouncing or word-by-word typewriter.
 - **Key words:** 1-2 meaningful words per chunk at most (the procedure, the
@@ -117,7 +152,7 @@ Explainer rules for captions, brand, sound and look, and invent the rest.
   one.
 - **Payoff word:** 1-2 times per video only, the single most important word
   or figure (the "yes", a key statistic) goes on its own line, about 1.5x
-  larger, in lavender, with a gentle scale-in.
+  larger (about 95 px), in lavender, with a gentle scale-in.
 - Captions are verbatim to the speech, apart from removed fillers. Check
   medical terms and names are spelled right.
 
@@ -160,9 +195,11 @@ fallback face) and that lavender words are lavender.
 
 ## End card
 
-- Last shot blurs and fades (about 0.5-0.7 s) into black, and the white
-  vertical logo (`nuveau-logo-vertical-wht.png`, about 480-520 px wide,
-  centred) fades in over it.
+- As in Nuveau's own facial reel: the last shot keeps playing and gradually
+  blurs (over about 0.7-1 s, and darken it slightly if needed so the logo
+  reads), while the white vertical logo (`nuveau-logo-vertical-wht.png`,
+  about 480-520 px wide, centred) fades in on top of the blurred footage.
+  Do not cut to black.
 - Hold the logo about 1.5 s. Total end card about 2-2.5 s.
 - Don't cut off the speaker's last word: the blur starts after it lands.
 - Montages: optional; ask if unsure, since a logo can break the loop.
@@ -201,8 +238,10 @@ fallback face) and that lavender words are lavender.
 
 1. Speaker talking on frame 1, question answered within about 3 s.
 2. No gap over about 0.4 s; something changes every 2-4 s.
-3. Captions in Advercase, normal case, white, lavender key words, payoff
-   word big; no missing-character boxes; nothing in the unsafe areas.
+3. Style named (Explainer, Montage, Treatment story, Testimonial or other).
+   Captions in Advercase, normal case, one line, about 60-65 px, white,
+   lavender key words, payoff word big; no missing-character boxes; nothing
+   in the unsafe areas.
 4. Graphics only black, white and lavender.
 5. Blur-to-logo end card, last word not clipped.
 6. No music; voice at about -14 LUFS, true peak at or below -1 dBTP.
