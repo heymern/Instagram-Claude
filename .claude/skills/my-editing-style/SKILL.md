@@ -130,9 +130,16 @@ Like Nuveau's own testimonial (`references/drive_ref_2.mp4`).
 
 ## Captions
 
-- **Font:** Advercase, file `brand/fonts/Advercase-Demo-Regular.otf`
-  (family name "Advercase Demo"). If the file is missing, ask the user to
-  re-send it.
+- **Font:** Advercase (full licensed version 2.0 by Indieground, family
+  name "Advercase"). Captions use `brand/fonts/Advercase-Font-Regular.otf`;
+  Bold, Italic and Bold Italic are there too if a design needs them.
+  The font files are NOT in git (licence: no shared or downloadable
+  copies), so a new session will not have them. If `brand/fonts/` is
+  missing or empty, ask the user to attach their Advercase zip
+  (indieground-advercase-font-v2.zip), unzip it in its own scratch folder
+  and copy the four `.otf` files into `brand/fonts/`. Never commit them,
+  share them by link, or include them in anything sent to others; rendered
+  videos and images are fine.
 - **Case:** normal sentence case, as spoken. Never all caps. Proper nouns and
   "I" capitalised; no full stops at the end of a caption chunk.
 - **Colour:** white `#FFFFFF`, with a soft dark shadow (black at about 60%,
@@ -156,19 +163,14 @@ Like Nuveau's own testimonial (`references/drive_ref_2.mp4`).
 - Captions are verbatim to the speech, apart from removed fillers. Check
   medical terms and names are spelled right.
 
-**Missing characters (demo font).** The demo version has no apostrophe
-( ' or ’ ), %, +, quotation marks, brackets, # or @ and no accented letters.
-Until the user sends the full version: show a word that needs one of these
-in a clean fallback sans-serif at the same size, or rephrase only if the
-meaning is unchanged (e.g. "50%" can read "50 percent"). Never let a blank
-box or missing letter reach an export. Remind the user the demo licence is
-usually personal-use only.
+Use curly apostrophes and quotes (’ “ ”) in captions; the full font has
+them. Never let a blank box or missing letter reach an export.
 
 **How to build them.** video-use's `render.py` captions force ALL CAPS and
 its own style, so do not use `--build-subtitles` or its SRT style for this
 user. Instead build an `.ass` subtitle file from the word-level transcript
 using output-timeline times (Hard Rule 5), with:
-- a default style: Fontname "Advercase Demo", white, shadow, centred, the
+- a default style: Fontname "Advercase", white, shadow, centred, the
   position above;
 - override tags for the effects: lavender = `{\c&HD6B9C4&}` (ASS colours are
   blue-green-red), payoff size = `{\fs...}` about 1.5x, blur-in/fade =

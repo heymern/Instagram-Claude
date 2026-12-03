@@ -6,5 +6,5 @@ exports/*
 review/*
 !*/.gitkeep
 
-# Licensed font: kept local until the user decides to store it in the repo
+# Licensed font files: never commit (licence forbids shared copies)
 brand/fonts/
