@@ -175,9 +175,11 @@ using output-timeline times (Hard Rule 5), with:
   blur-in/fade = `{\blur..}` with `{\fad(120,0)}` or `\t` transitions;
 - the soft shadow as a second, black, blurred copy of each line on a lower
   layer, offset 3 px.
-A working example is `raw/dr-lee-breast-aug-11-20/edit/build.py` on the
-machine where it was made (not in git): segment list, photo push-ins, the
-blur-to-logo end card, .ass captions, and two-pass loudnorm plus limiter.
+A working example is `.claude/skills/my-editing-style/examples/dr-lee-build.py`
+(the approved Dr. Lee reel): segment list, smooth zooms, photo push-ins,
+the blur-to-logo end card, .ass captions, a continuous PCM soundtrack with
+frame-exact segments, and two-pass loudnorm plus limiter. Copy it into a
+new video's edit/ folder and change SEGMENTS, CHUNKS and END_CARD.
 Burn it as the very last step (Hard Rule 1), after overlays and the end card
 timing are final: `subtitles=<file>.ass:fontsdir=<repo>/brand/fonts`.
 Verify on a rendered frame that the Advercase font actually loaded (no
@@ -311,3 +313,7 @@ and what changed. Notes here override the rules above. -->
 - Technical: build the soundtrack as one continuous PCM track and make
   every segment a whole number of video frames. Joining separately encoded
   AAC pieces can shave word endings at each join.
+
+### 2026-12-03 - Dr. Lee, FINAL approved (draft 7)
+- Approved as final. Reuse `examples/dr-lee-build.py` as the starting point
+  for the next surgery-day explainer.

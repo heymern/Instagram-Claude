@@ -1,0 +1,372 @@
+"""Build the Dr. Lee lift + implant reel (Nuveau house style).
+
+Per-segment extract (30 ms audio fades) -> lossless concat -> one final pass
+that burns the .ass captions LAST and masters audio to -14 LUFS.
+Run: python build.py [--preview]
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent            # .../edit
+RAW = ROOT.parent
+REPO = RAW.parent.parent
+FONTS = REPO / "brand" / "fonts"
+LOGO = REPO / "brand" / "logos" / "nuveau-logo-vertical-wht.png"
+SEG = ROOT / "segments"
+SEG.mkdir(exist_ok=True)
+
+W, H, FPS = 1080, 1920, 30
+LAV = "&HD6B9C4&"  # #C4B9D6 in ASS (BGR) - no longer used for captions
+CAP, BIG, CAP_Y = 72, 108, 1290   # caption size, payoff size, caption centre y
+
+# Clean-up chain for the 720p phone footage: lanczos upscale, light denoise,
+# gentle sharpen, light contrast lift.
+FINISH = (f"scale={W}:{H}:flags=lanczos,hqdn3d=1.5:1.2:4:4,"
+          "unsharp=5:5:0.55:5:5:0.0,eq=contrast=1.04:saturation=1.03,"
+          f"fps={FPS},format=yuv420p")
+
+
+def crop(w, h, x, y):
+    return f"crop={w}:{h}:{x}:{y},"
+
+
+FULL = ""                                  # whole 720x1280 frame
+DOC_LEE_1 = crop(640, 1138, 0, 0)          # 1.125x, left side (clean, early 7629)
+DOC_LEE_TIGHT = crop(540, 960, 0, 80)      # 1.33x punch-in on Dr. Lee
+DOC_LEE_XTIGHT = crop(480, 853, 0, 110)    # 1.5x, keeps breast out of frame
+DOC_7631 = crop(480, 853, 0, 20)           # 1.5x, crops out tissue and breast
+DOC_7642_PUNCH = crop(576, 1024, 0, 20)    # 1.25x on Dr. Lee
+
+# (audio clip, a_start, a_end, visual)
+#   visual = ("same", crop)                       picture from the audio clip
+#          = ("video", clip, v_start, crop)       B-roll from another clip
+#          = ("photo", file, z0, z1, group)       photo with slow push-in;
+#            segments sharing a group continue one smooth move
+SEGMENTS = [
+    # INTRO (opens on Dr. Lee - user note, draft 3). Draft 5: one unbroken
+    # take with a slow push-in on him (was 3 jump cuts - "choppy"). The zoom
+    # reaches 1.45x before the breast enters frame on the right (~5 s).
+    ("IMG_7629", 0.99, 7.74, ("zoom", 1.12, 1.45, 4.0)),
+    # COMPARISON - draft 5: audio runs on across picture changes (contiguous
+    # ranges, no fades between them) so his pauses stay natural.
+    ("IMG_7631", 0.99, 3.13, ("same", DOC_7631)),
+    ("IMG_7631", 3.13, 8.02, ("video", "IMG_7639", 0.30, FULL)),
+    # Draft 7: "...lift alone" ran straight into "As you can see" - give it a
+    # breath of the room's own background sound (from his pause at 8.78).
+    ("IMG_7631", 8.78, 9.08, ("photo", "photo_2.jpg", 1.00, 1.01, "fuller")),
+    ("IMG_7631", 8.02, 8.78, ("photo", "photo_2.jpg", 1.01, 1.03, "fuller")),
+    ("IMG_7631", 9.08, 11.20, ("photo", "photo_2.jpg", 1.03, 1.08, "fuller")),
+    ("IMG_7631", 11.20, 12.74, ("video", "IMG_7635", 5.00, FULL)),
+    ("IMG_7631", 14.33, 15.34, ("video", "IMG_7635", 6.54, FULL)),
+    # WRAP-UP
+    ("IMG_7642", 0.22, 0.90, ("same", FULL)),
+    # (procedure recap cut - it repeated the intro)
+    # the "pull" line, over the straight-on result
+    # photo_1 = most symmetrical result view (user note, draft 4).
+    # "pull" line removed in draft 5: it repeated the comparison.
+    ("IMG_7642", 8.49, 11.00, ("photo", "photo_1.jpg", 1.00, 1.05, "result")),
+    # Draft 6: ending was too fast - keep his natural pace (short pauses and
+    # small fillers stay); only the "bridge seal and, uh" stumble, one long
+    # pause and the "So, uh" before the last line are cut.
+    ("IMG_7642", 16.09, 16.70, ("photo", "photo_6.jpg", 1.00, 1.01, "brij")),
+    ("IMG_7642", 19.08, 20.68, ("photo", "photo_6.jpg", 1.01, 1.04, "brij")),
+    ("IMG_7642", 21.60, 23.19, ("same", FULL)),
+    ("IMG_7642", 23.19, 27.62, ("same", DOC_7642_PUNCH)),  # incl. "So... looking forward"
+]
+END_CARD = ("IMG_7639", 5.0, 2.4)   # result shot that blurs under the logo
+
+# Caption chunks: (text, words they cover in output order). Built from the
+# transcript words; "*" marks lavender key words, "^" the big payoff word.
+CHUNKS = [
+    "Today we’re doing a",
+    "*mastopexy, which is a",
+    "breast lift/reduction,",
+    "and also *implant",
+    "augmentation",
+    "On this side, we",
+    "simulated a lift",
+    "with an *implant,",
+    "a small implant,",
+    "but gives her *fullness",
+    "versus lift alone",
+    "As you can see,",
+    "the *implant gives you",
+    "that *fullness up here,",
+    "which you don’t have",
+    "with just lift alone",
+    "So we’re done.",
+    "We put *230 cc",
+    "*Motiva implants",
+    "We used *Brijjit",
+    "to help keep the",
+    "wounds closed and",
+    "for post-operative scarring",
+    "So, looking forward to",
+    "her final results",
+]
+
+PREVIEW = "--preview" in sys.argv
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stderr[-3000:])
+        raise SystemExit(f"failed: {' '.join(map(str, cmd[:6]))}...")
+
+
+def photo_filter(z0, z1, dur):
+    # 3:4 photo -> 9:16 centre crop at 4x resolution, then smooth push-in.
+    n = max(1, round(dur * FPS))
+    return (f"scale=-2:{H*2},crop={W*2}:{H*2},"
+            f"zoompan=z='{z0}+({z1}-{z0})*on/{n}':x='iw/2-(iw/zoom/2)':"
+            f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
+            "eq=contrast=1.03:saturation=1.03,format=yuv420p")
+
+
+def build_segments():
+    """Video-only segments + separate PCM audio segments.
+
+    Draft 7: every segment length is a whole number of frames, and audio is
+    kept as PCM and joined into one continuous track (no AAC priming gaps
+    at joins, which were clipping word ends). Contiguous ranges carry their
+    exact end point forward so continuous speech stays sample-continuous.
+    """
+    files, wavs, timeline = [], [], []
+    t = 0.0
+    carry = None   # exact source end of the previous segment, if contiguous
+    for i, (aclip, a0, a1, vis) in enumerate(SEGMENTS):
+        prev = SEGMENTS[i - 1] if i > 0 else None
+        if prev and prev[0] == aclip and abs(prev[2] - a0) < 1e-6 and carry is not None:
+            shift = carry - a0
+            a0 = carry
+            if vis[0] == "video":
+                vis = (vis[0], vis[1], vis[2] + shift, vis[3])
+        nframes = max(1, round((a1 - a0) * FPS))
+        dur = nframes / FPS
+        a1 = a0 + dur
+        carry = a1
+        out = SEG / f"seg_{i:02d}.mp4"
+        wav = SEG / f"seg_{i:02d}.wav"
+        # 30 ms fades only where the audio actually jumps (Hard Rule 3);
+        # contiguous ranges of the same clip join without a dip.
+        nxt = SEGMENTS[i + 1] if i + 1 < len(SEGMENTS) else None
+        orig = SEGMENTS[i]
+        fades = []
+        if not (prev and prev[0] == aclip and abs(prev[2] - orig[1]) < 1e-6):
+            fades.append("afade=t=in:st=0:d=0.03")
+        if not (nxt and nxt[0] == aclip and abs(nxt[1] - orig[2]) < 1e-6):
+            fades.append(f"afade=t=out:st={dur-0.03:.4f}:d=0.03")
+        afilt = ",".join(fades) or "anull"
+        audio_in = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
+        if vis[0] == "same":
+            vin = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
+            vf = vis[1] + FINISH
+        elif vis[0] == "zoom":
+            # smooth ease-out push-in anchored left/upper on the speaker
+            _, z0, z1, ramp = vis
+            n = round(ramp * FPS)
+            vin = ["-ss", f"{a0}", "-t", f"{dur}", "-i", str(RAW / f"{aclip}.mp4")]
+            vf = (f"scale=1440:2560:flags=lanczos,"
+                  f"zoompan=z='{z0}+({z1}-{z0})*(1-pow(1-min(1,in/{n}),3))':"
+                  f"x=0:y='(ih-ih/zoom)*0.25':d=1:s={W}x{H}:fps={FPS},"
+                  "hqdn3d=1.5:1.2:4:4,unsharp=5:5:0.55:5:5:0.0,"
+                  "eq=contrast=1.04:saturation=1.03,format=yuv420p")
+        elif vis[0] == "video":
+            _, vclip, v0, c = vis
+            vin = ["-ss", f"{v0}", "-t", f"{dur}", "-i", str(RAW / f"{vclip}.mp4")]
+            vf = c + FINISH
+        else:
+            _, pfile, z0, z1, _g = vis
+            vin = ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur}",
+                   "-i", str(RAW / pfile)]
+            vf = photo_filter(z0, z1, dur)
+        run(["ffmpeg", "-y", "-v", "error", *vin,
+             "-vf", vf, "-frames:v", str(nframes), "-an",
+             "-c:v", "libx264", "-preset", "slow" if not PREVIEW else "veryfast",
+             "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS), str(out)])
+        nsamp = round(dur * 48000)
+        run(["ffmpeg", "-y", "-v", "error", *audio_in,
+             "-af", f"aresample=48000,{afilt},apad,atrim=end_sample={nsamp}",
+             "-ac", "2", "-c:a", "pcm_s24le", str(wav)])
+        files.append(out)
+        wavs.append(wav)
+        timeline.append((t, aclip, a0, a1))
+        t += dur
+    return files, wavs, timeline, t
+
+
+def build_end_card(start_t):
+    clip, v0, dur = END_CARD
+    out = SEG / "seg_end.mp4"
+    blur_at, fade = 0.35, 0.9
+    src = str(RAW / f"{clip}.mp4")
+    fc = (f"[0:v]{FINISH},split[a][b];"
+          f"[b]gblur=sigma=28,eq=brightness=-0.06[bl];"
+          f"[a][bl]xfade=transition=fade:duration={fade}:offset={blur_at}[bg];"
+          f"[1:v]scale=500:-1,format=rgba,fade=t=in:st={blur_at+0.3}:d=0.7:alpha=1[lg];"
+          f"[bg][lg]overlay=(W-w)/2:(H-h)/2,tpad=stop_mode=clone:stop=4,"
+          "format=yuv420p[v]")
+    # two copies of the clip so xfade has both inputs the full length
+    nframes = round(dur * FPS)
+    run(["ffmpeg", "-y", "-v", "error",
+         "-ss", f"{v0}", "-t", f"{dur + fade}", "-i", src,
+         "-loop", "1", "-t", f"{dur}", "-i", str(LOGO),
+         "-filter_complex", fc, "-map", "[v]", "-frames:v", str(nframes), "-an",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-r", str(FPS),
+         "-pix_fmt", "yuv420p", str(out)])
+    wav = SEG / "seg_end.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+         "anullsrc=r=48000:cl=stereo", "-af", f"atrim=end_sample={round(nframes / FPS * 48000)}",
+         "-c:a", "pcm_s24le", str(wav)])
+    return out, wav, start_t, start_t + nframes / FPS
+
+
+def words_in_output(timeline):
+    """Transcript words mapped onto the output timeline (Hard Rule 5)."""
+    out = []
+    cache = {}
+    for (t0, clip, a0, a1) in timeline:
+        if clip not in cache:
+            d = json.load(open(ROOT / "transcripts" / f"{clip}.json"))
+            cache[clip] = [w for w in d.get("words", d) if w.get("type") != "spacing"
+                           and w.get("start") is not None]
+        for w in cache[clip]:
+            if w["start"] >= a0 - 0.01 and w["end"] <= a1 + 0.02:
+                if w["text"].strip(",.").lower() in {"uh", "um"}:
+                    continue
+                out.append((t0 + w["start"] - a0, t0 + w["end"] - a0, w["text"]))
+    return out
+
+
+def ass_time(s):
+    s = max(0, s)
+    h = int(s // 3600); m = int(s % 3600 // 60); sec = s % 60
+    return f"{h}:{m:02d}:{sec:05.2f}"
+
+
+def chunk_markup(text):
+    parts = []
+    for tok in text.split(" "):
+        # User note 2026-12-03: no lavender (hard to read) - all white.
+        if tok.startswith("^"):
+            parts.append(("{\\fs" + str(BIG) + "\\fscx88\\fscy88\\t(0,160,\\fscx100\\fscy100)}"
+                          + tok[1:] + "{\\r}"))
+        elif tok.startswith("*"):
+            parts.append(tok[1:])
+        else:
+            parts.append(tok)
+    return " ".join(parts)
+
+
+def plain(text):
+    return " ".join(t.lstrip("*^") for t in text.split(" "))
+
+
+def build_ass(words, total, end_start):
+    # Assign words to chunks in order by word count.
+    events = []
+    wi = 0
+    spans = []
+    for ch in CHUNKS:
+        n = len(plain(ch).split(" "))
+        seg = words[wi:wi + n]
+        if len(seg) < n:
+            raise SystemExit(f"ran out of words at chunk: {ch}")
+        spans.append((seg[0][0], seg[-1][1], ch, [w[2] for w in seg]))
+        wi += n
+    if wi != len(words):
+        leftover = " ".join(w[2] for w in words[wi:])
+        raise SystemExit(f"{len(words) - wi} words not captioned: {leftover}")
+    for i, (s, e, ch, ws) in enumerate(spans):
+        nxt = spans[i + 1][0] if i + 1 < len(spans) else end_start
+        end = nxt if nxt - e < 0.6 else e + 0.3
+        end = max(end, s + 0.5)
+        if i + 1 == len(spans):
+            end = end_start + 1.0   # last line lingers into the end card
+        txt = chunk_markup(ch)
+        anim = "{\\fad(110,0)\\blur5\\t(0,130,\\blur0)}"
+        shadow = "{\\fad(110,0)\\blur7\\1a&H70&\\3a&HFF&}" + plain(ch).replace("^", "")
+        big = ch.startswith("^")
+        sh_txt = ("{\\fad(110,0)\\blur7\\1a&H70&\\fs" + str(BIG) + "}" + plain(ch)) if big else shadow
+        events.append(f"Dialogue: 0,{ass_time(s)},{ass_time(end)},Shadow,,0,0,0,,{sh_txt}")
+        events.append(f"Dialogue: 1,{ass_time(s)},{ass_time(end)},Cap,,0,0,0,,{anim}{txt}")
+    # Topic title, pinned top, from 0.3 s through the intro.
+    title_end = spans[4][1] + 0.3   # through "augmentation"
+    title = "Lift vs. lift + implant"
+    # Title removed (user note, draft 4).
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Advercase,{CAP},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
+Style: Shadow,Advercase,{CAP},&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
+Style: Title,Advercase,74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,60,60,0,1
+Style: TitleSh,Advercase,74,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    # Position everything with \pos so libass doesn't reflow.
+    fixed = []
+    for ev in events:
+        pre, txt = ev.rsplit(",,", 1)
+        if ",Title" in pre or ",TitleSh" in pre:
+            off = 3 if "TitleSh" in pre else 0
+            txt = "{\\an8\\pos(%d,%d)}" % (540 + off, 300 + off) + txt
+        else:
+            off = 3 if ",Shadow," in pre else 0
+            txt = "{\\an5\\pos(%d,%d)}" % (540 + off, CAP_Y + off) + txt
+        fixed.append(pre + ",," + txt)
+    (ROOT / "captions.ass").write_text(head + "\n".join(fixed) + "\n", encoding="utf-8")
+    return spans
+
+
+def main():
+    files, wavs, timeline, t = build_segments()
+    endf, endw, end_start, total = build_end_card(t)
+    files.append(endf)
+    wavs.append(endw)
+    (SEG / "list.txt").write_text("".join(f"file '{f}'\n" for f in files))
+    (SEG / "alist.txt").write_text("".join(f"file '{f}'\n" for f in wavs))
+    vbase, abase = SEG / "video.mp4", SEG / "audio.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+         "-i", str(SEG / "list.txt"), "-c", "copy", str(vbase)])
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+         "-i", str(SEG / "alist.txt"), "-c", "copy", str(abase)])
+    base = ROOT / "base.mkv"
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(vbase), "-i", str(abase),
+         "-map", "0:v", "-map", "1:a", "-c", "copy", str(base)])
+    words = words_in_output(timeline)
+    spans = build_ass(words, total, end_start)
+    # loudness pass 1
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(base), "-af",
+                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={js['input_i']}:"
+          f"measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:"
+          f"measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
+    out = ROOT / ("preview.mp4" if PREVIEW else "final.mp4")
+    ass = str(ROOT / "captions.ass").replace(":", "\\:")
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(base),
+         "-vf", f"subtitles='{ass}':fontsdir='{FONTS}'",
+         "-af", f"highpass=f=70,{ln},aresample=192000,"
+                "alimiter=limit=0.74:attack=1:release=50:level=false,aresample=48000",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
+         "-movflags", "+faststart", "-c:a", "aac", "-b:a", "256k", str(out)])
+    print(f"built {out}  ({total:.2f}s, {len(SEGMENTS)} segments + end card, "
+          f"{len(words)} words in {len(spans)} captions)")
+
+
+if __name__ == "__main__":
+    main()
