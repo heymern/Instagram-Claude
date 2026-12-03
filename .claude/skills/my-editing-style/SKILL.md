@@ -283,3 +283,15 @@ and what changed. Notes here override the rules above. -->
   outward.
 - No topic title at the top for this kind of video ("not needed"). Only add
   one if the user asks.
+
+### 2026-12-03 - Dr. Lee, draft 5
+- Opening felt choppy (three jump cuts and framing changes in 7 s to remove
+  two tiny "uh"s). Prefer flow over tightness: keep a doctor's opening
+  sentence as one take, and leave very short fillers (under ~0.15 s) and
+  natural pauses in when cutting them would jar. Use a slow eased push-in
+  instead of jump-cut punch-ins to keep the shot alive and to frame out
+  anything that must not show.
+- When the picture changes but the speech is continuous, keep the audio
+  running across the change (no cut, no fade), so only real edits are heard.
+- Remove lines where the speaker repeats a point already made, even if it
+  is a strong line (the "pull" line was dropped for this reason).
