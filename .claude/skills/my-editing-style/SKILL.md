@@ -302,3 +302,12 @@ and what changed. Notes here override the rules above. -->
   fillers), aim for each caption to stay up at least ~1 s, merge a lone
   short word into the line before it, and let the final caption linger
   about 1 s into the end card before the logo comes in.
+
+### 2026-12-03 - Dr. Lee, draft 7
+- A word ending ran straight into the next sentence at a picture change and
+  felt "cut off". Leave a short breath (about 0.2-0.3 s of the room's own
+  background sound, taken from a pause in the same clip) after a sentence
+  ends before the next one starts, especially where the picture changes.
+- Technical: build the soundtrack as one continuous PCM track and make
+  every segment a whole number of video frames. Joining separately encoded
+  AAC pieces can shave word endings at each join.
