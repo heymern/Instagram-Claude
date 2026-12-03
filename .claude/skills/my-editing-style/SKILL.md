@@ -1,6 +1,6 @@
 ---
 name: my-editing-style
-description: Nuveau Plastic Surgery's house editing style for vertical Instagram Reels and TikToks (1080x1920) - hooks, pacing, punch-ins, Advercase normal-case captions with lavender key words, black/white/lavender graphics, the blur-to-logo end card, sound and export rules. Use every time you edit, cut, caption, grade or export a video for this user, together with the video-use skill, and whenever they say "edit this", "make a reel", "cut this footage" or give notes on an edit.
+description: Nuveau Plastic Surgery's house editing style for vertical Instagram Reels and TikToks (1080x1920) - hooks, pacing, punch-ins, Advercase normal-case white captions, black/white/lavender graphics, the blur-to-logo end card, sound and export rules. Use every time you edit, cut, caption, grade or export a video for this user, together with the video-use skill, and whenever they say "edit this", "make a reel", "cut this footage" or give notes on an edit.
 ---
 
 # Nuveau editing style
@@ -144,22 +144,21 @@ Like Nuveau's own testimonial (`references/drive_ref_2.mp4`).
   "I" capitalised; no full stops at the end of a caption chunk.
 - **Colour:** white `#FFFFFF`, with a soft dark shadow (black at about 60%,
   blurred, no hard outline, no box behind).
-- **Size:** about 60-65 px on a 1080x1920 frame: subtle and elegant, like
-  Nuveau's own reels, but still easy to read on a phone. (The user chose this
-  smaller look over a bigger two-line mockup.)
-- **Position:** centred horizontally, about 60% down the frame (just below
-  chest height), never in the bottom 480 px. Move it up or down if it would
-  cover the face or a graphic.
+- **Size:** about 72 px on a 1080x1920 frame (ASS `Fontsize` 72): elegant
+  but easy to read on a phone. (Tried 64 px first; the user asked for
+  slightly bigger.)
+- **Position:** centred horizontally, about 67% down the frame (centre at
+  y ≈ 1290), never in the bottom 480 px. Move it up if it would cover a
+  face or a graphic.
 - **Chunking:** one line of about 2-5 words, broken at natural pauses. Each
   chunk stays on screen at least about 0.35 s.
 - **Animation:** each chunk comes in with a quick soft blur and fade (about
   0.12-0.15 s); no bouncing or word-by-word typewriter.
-- **Key words:** 1-2 meaningful words per chunk at most (the procedure, the
-  answer, a number) in lavender `#C4B9D6`, same size. Not every chunk needs
-  one.
+- **No coloured key words.** All caption text is white. (Lavender was tried
+  and the user found it too hard to read.)
 - **Payoff word:** 1-2 times per video only, the single most important word
   or figure (the "yes", a key statistic) goes on its own line, about 1.5x
-  larger (about 95 px), in lavender, with a gentle scale-in.
+  larger (about 108 px), white, with a gentle scale-in.
 - Captions are verbatim to the speech, apart from removed fillers. Check
   medical terms and names are spelled right.
 
@@ -172,13 +171,17 @@ user. Instead build an `.ass` subtitle file from the word-level transcript
 using output-timeline times (Hard Rule 5), with:
 - a default style: Fontname "Advercase", white, shadow, centred, the
   position above;
-- override tags for the effects: lavender = `{\c&HD6B9C4&}` (ASS colours are
-  blue-green-red), payoff size = `{\fs...}` about 1.5x, blur-in/fade =
-  `{\blur..}` with `{\fad(120,0)}` or `\t` transitions.
+- override tags for the effects: payoff size = `{\fs...}` about 1.5x,
+  blur-in/fade = `{\blur..}` with `{\fad(120,0)}` or `\t` transitions;
+- the soft shadow as a second, black, blurred copy of each line on a lower
+  layer, offset 3 px.
+A working example is `raw/dr-lee-breast-aug-11-20/edit/build.py` on the
+machine where it was made (not in git): segment list, photo push-ins, the
+blur-to-logo end card, .ass captions, and two-pass loudnorm plus limiter.
 Burn it as the very last step (Hard Rule 1), after overlays and the end card
 timing are final: `subtitles=<file>.ass:fontsdir=<repo>/brand/fonts`.
 Verify on a rendered frame that the Advercase font actually loaded (no
-fallback face) and that lavender words are lavender.
+fallback face).
 
 ## Brand
 
@@ -241,8 +244,8 @@ fallback face) and that lavender words are lavender.
 1. Speaker talking on frame 1, question answered within about 3 s.
 2. No gap over about 0.4 s; something changes every 2-4 s.
 3. Style named (Explainer, Montage, Treatment story, Testimonial or other).
-   Captions in Advercase, normal case, one line, about 60-65 px, white,
-   lavender key words, payoff word big; no missing-character boxes; nothing
+   Captions in Advercase, normal case, one line, about 72 px, all white,
+   payoff word big; no missing-character boxes; nothing
    in the unsafe areas.
 4. Graphics only black, white and lavender.
 5. Blur-to-logo end card, last word not clipped.
@@ -254,3 +257,17 @@ fallback face) and that lavender words are lavender.
 
 <!-- The user's review notes, newest first. Each entry: date, video, note,
 and what changed. Notes here override the rules above. -->
+
+### 2026-12-03 - Dr. Lee, lift vs. lift + implant (draft 1 to 2)
+- Lavender key words were too hard to read: captions are all white now
+  (rules above updated). Lavender stays allowed for graphics only.
+- Captions moved lower (about 67% down) and slightly bigger (72 px, payoff
+  108 px). Rules above updated.
+- Result shots: only use angles where the result looks its best, usually
+  straight-on. The side photo "didn't look like a good result" - avoid
+  unflattering angles even if they are on-topic.
+- Graphic close-ups (fresh incisions, Brijjit clips): keep them short, only
+  while the product or detail is named, then cut back to the doctor's face.
+- Breast uncovered in surgery footage: punch in on the doctor, or cover the
+  line with a result photo or clip that has the N stickers. Don't stick
+  circles on moving footage (looks cheap). Crop removed tissue out of frame.
