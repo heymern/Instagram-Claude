@@ -8,7 +8,7 @@ BEFORE/AFTER tags). Font: Instrument Serif (brand/fonts-open).
 1080x1920; everything important inside the middle 1080x1350 (grid crop).
 Patient images go to exports/ (not committed). Run from the repo root:
     python3 instagram/posts/2026-12-dr-lee-lift-vs-lift-implant/cover.py <frames_dir>
-<frames_dir> holds side_8.9.png (blurred surgery frame) and lee_1.6.png.
+<frames_dir> holds r35_1.0.png (IMG_7635 at 1.0 s).
 """
 import sys
 from pathlib import Path
@@ -46,13 +46,14 @@ def centred(d, cy, s, path, size, fill=WHITE, dx=0):
 
 
 def title(img, y, k=1.0):
-    """LIFT / vs / LIFT / with implant - stacked tight, like BUSY or GOLD STANDARD.
+    """LIFT / vs / Lift / + implant - first LIFT in capitals, second Lift in
+    normal case (both upright), small words italic. Stacked tight, centred.
     y = baseline of the first LIFT; k scales the whole block."""
     d = ImageDraw.Draw(img)
     centred(d, y, "LIFT", REG, int(300 * k))
     centred(d, y + 92 * k, "vs", ITA, int(120 * k))
-    centred(d, y + 330 * k, "LIFT", REG, int(300 * k))
-    centred(d, y + 432 * k, "with implant", ITA, int(132 * k))
+    centred(d, y + 330 * k, "Lift", REG, int(300 * k))
+    centred(d, y + 440 * k, "+ implant", ITA, int(140 * k))
     return img
 
 
@@ -82,29 +83,22 @@ def main(frames):
     for old in OUT.glob("cover-*.jpg"):
         old.unlink()
 
-    # 1: side-by-side in surgery, sides tagged. Crop stops above the tray.
-    src = Image.open(frames / "side_8.9.png").convert("RGB")       # 720x1280
-    crop = src.crop((170, 40, 170 + 520, 40 + 924))                  # 9:16
-    a = calm(crop.resize((W, H), Image.LANCZOS), dim=0.86)
-    a = title(a, 600)
-    a = tag(a, 330, 1330, "with implant")                             # sizer side
-    a = tag(a, 790, 1330, "lift alone")                               # lift-only side
-    a.save(OUT / "cover-1-comparison.jpg", quality=95)
-
-    # 2: Dr. Lee in the OR (no patient in frame); title on his gown, face clear
-    c = Image.open(frames / "lee_1.6.png").convert("RGB")
-    c = calm(c.crop((0, 230, 560, 230 + 996)).resize((W, H), Image.LANCZOS), dim=0.88)
-    c = title(c, 1050, k=0.9)
-    c.save(OUT / "cover-2-dr-lee.jpg", quality=95)
-
-    # 3: the result up top, title on the plain green drape below
+    # User's pick (draft 3 layout): result at the top, title on the drape.
+    # A: photo_1 (most symmetrical front photo)
     ph = Image.open(RAW / "photo_1.jpg").convert("RGB")             # 1500x2000
-    z = 1.104                                                        # 0.96 fit x 1.15
+    z = 1.104
     ph = ph.resize((round(ph.width * z), round(ph.height * z)), Image.LANCZOS)
     x0 = (ph.width - W) // 2
     r = calm(ph.crop((x0, 288, x0 + W, 288 + H)), dim=0.9)
     r = title(r, 1195, k=0.9)
-    r.save(OUT / "cover-3-result.jpg", quality=95)
+    r.save(OUT / "cover-A-photo1.jpg", quality=95)
+
+    # B: IMG_7635 at 1.0 s (straight-on, more drape below for the title)
+    v = Image.open(frames / "r35_1.0.png").convert("RGB")           # 720x1280
+    v = v.crop((40, 81, 680, 81 + 1138)).resize((W, H), Image.LANCZOS)
+    v = calm(v, dim=0.9)
+    v = title(v, 1200, k=0.9)
+    v.save(OUT / "cover-B-7635.jpg", quality=95)
     print("wrote", [p.name for p in sorted(OUT.glob("cover-*.jpg"))])
 
 

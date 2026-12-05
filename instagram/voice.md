@@ -191,8 +191,9 @@ skin tightening, ULTRA laser resurfacing, LET'S BREAK DOWN A brachioplasty).
 
 - **Font:** Instrument Serif (free, OFL), files in `brand/fonts-open/`.
   Captions inside videos stay in Advercase.
-- **Title:** one or two huge words in CAPITALS (upright) with small words in
-  *italics*, stacked tight and centred, e.g. LIFT / *vs* / LIFT / *with implant*.
+- **Title:** one or two huge words (upright; mix CAPITALS and normal case, e.g.
+  LIFT then Lift) with small words in
+  *italics*, stacked tight and centred, e.g. LIFT / *vs* / Lift / *+ implant*.
 - **Plain white type. No drop shadows, no dark bars or gradients.** If the
   photo is busy, dim the whole photo slightly instead.
 - **Labels:** small white tags with lavender italic text (like BEFORE / AFTER).
