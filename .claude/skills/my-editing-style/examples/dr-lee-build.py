@@ -41,22 +41,47 @@ DOC_LEE_XTIGHT = crop(480, 853, 0, 110)    # 1.5x, keeps breast out of frame
 DOC_7631 = crop(480, 853, 0, 20)           # 1.5x, crops out tissue and breast
 DOC_7642_PUNCH = crop(576, 1024, 0, 20)    # 1.25x on Dr. Lee
 SIDE_CROP = crop(520, 924, 200, 0)         # side-by-side, tissue tray below y=930
+EARLY_CROP = crop(520, 924, 200, 100)      # 7629: frames both breasts, not Dr. Lee
 
-# Nipple positions in IMG_7631 source pixels (720x1280), read off gridded
-# frames: (source time, x, y). Two tracks: sizer side, lift-only side.
-NIPPLE_TRACKS = [
-    # re-measured at full size (draft 8b): 8.2, 9.0, 9.7, 10.0, 10.3, 10.6,
-    # 10.9, 11.2 are measured; the rest are in between
-    [(8.0, 446, 697), (8.2, 416, 697), (8.4, 389, 697), (8.6, 351, 697),
-     (8.8, 331, 697), (9.0, 315, 697), (9.2, 300, 692), (9.4, 292, 688),
-     (9.7, 290, 683), (10.0, 292, 700), (10.3, 300, 695), (10.6, 315, 690),
-     (10.9, 335, 686), (11.2, 344, 670), (11.4, 350, 670)],
-    [(8.0, 740, 720), (8.2, 717, 720), (8.4, 681, 716), (8.6, 643, 713),
-     (8.8, 623, 711), (9.0, 591, 710), (9.2, 572, 710), (9.4, 575, 710),
-     (9.7, 582, 710), (10.0, 581, 720), (10.3, 584, 719), (10.6, 618, 710),
-     (10.9, 643, 710), (11.2, 659, 710), (11.4, 665, 710)],
-]
-BLUR_D = 160   # blur patch diameter, source px (areola is ~70-90 px)
+# Nipple positions in source pixels (720x1280), measured on full-size gridded
+# frames: (source time, x, y). Per clip: list of (blur diameter, track).
+# Points off-frame (x >= 800) just park the patch outside the picture.
+NIPPLE_TRACKS = {
+    "IMG_7631": [
+        (96, [  # sizer side (raw nipple, screen left)
+            (2.6, 542, 838), (3.0, 482, 829), (3.3, 458, 792), (3.4, 465, 790),
+            (3.5, 470, 785), (3.6, 470, 790), (3.7, 460, 805), (3.8, 452, 805),
+            (3.9, 460, 775), (4.2, 462, 771), (4.6, 469, 762), (5.0, 443, 754),
+            (5.4, 442, 750), (5.6, 470, 720), (5.8, 490, 712), (6.0, 500, 705),
+            (6.1, 500, 710), (6.2, 500, 710), (6.3, 505, 710), (6.4, 505, 720),
+            (6.5, 505, 725), (6.6, 505, 700), (6.8, 502, 690), (6.9, 500, 680),
+            (7.0, 515, 675), (7.4, 494, 700), (7.8, 469, 700),
+            (8.0, 446, 697), (8.2, 416, 697), (8.4, 389, 697), (8.6, 351, 697),
+            (8.8, 331, 697), (9.0, 315, 697), (9.2, 300, 692), (9.4, 292, 688),
+            (9.7, 290, 683), (10.0, 292, 700), (10.3, 300, 695), (10.6, 315, 690),
+            (10.9, 335, 686), (11.2, 344, 670), (11.4, 351, 677), (11.6, 351, 686),
+            (11.8, 360, 692), (12.0, 403, 720), (12.2, 475, 749), (12.4, 548, 792),
+            (12.6, 590, 821), (12.8, 619, 850), (13.0, 630, 860)]),
+        (104, [  # lift-only side (marked circle, screen right)
+            (2.6, 860, 720), (7.8, 860, 720),
+            (8.0, 740, 720), (8.2, 717, 720), (8.4, 681, 716), (8.6, 643, 713),
+            (8.8, 623, 711), (9.0, 591, 710), (9.2, 572, 710), (9.4, 575, 710),
+            (9.7, 582, 710), (10.0, 581, 720), (10.3, 584, 719), (10.6, 618, 710),
+            (10.9, 643, 710), (11.2, 659, 710), (11.4, 663, 692), (11.6, 677, 706),
+            (11.8, 677, 735), (12.0, 692, 735), (12.2, 860, 735), (13.0, 860, 735)]),
+    ],
+    "IMG_7629": [
+        (96, [  # sizer side (raw nipple)
+            (19.0, 557, 704), (19.4, 578, 714), (19.8, 594, 719), (20.2, 610, 714),
+            (20.6, 599, 698), (21.0, 557, 697), (21.4, 515, 703), (21.8, 473, 697),
+            (22.2, 437, 703), (22.6, 421, 697), (23.0, 426, 696), (23.4, 421, 701),
+            (23.8, 426, 701), (24.2, 442, 722), (24.6, 463, 728)]),
+        (124, [  # untouched side (natural areola, larger)
+            (19.0, 880, 760), (21.4, 860, 798), (21.8, 689, 745), (22.2, 647, 750),
+            (22.6, 605, 760), (23.0, 636, 775), (23.4, 631, 780), (23.8, 631, 786),
+            (24.2, 641, 796), (24.6, 652, 828)]),
+    ],
+}
 
 # (audio clip, a_start, a_end, visual)
 #   visual = ("same", crop)                       picture from the audio clip
@@ -68,10 +93,15 @@ SEGMENTS = [
     # take with a slow push-in on him (was 3 jump cuts - "choppy"). The zoom
     # reaches 1.45x before the breast enters frame on the right (~5 s).
     ("IMG_7629", 0.99, 7.74, ("zoom", 1.12, 1.45, 4.0)),
+    # Draft 9: the earlier stage first - one side lift + sizer, the other
+    # untouched - with his own line explaining it. Both nipples blurred.
+    ("IMG_7629", 19.09, 24.44, ("blurvid", "IMG_7629", 19.09, EARLY_CROP)),
     # COMPARISON - draft 5: audio runs on across picture changes (contiguous
     # ranges, no fades between them) so his pauses stay natural.
+    # Draft 9: the real mid-surgery footage he is pointing at runs under the
+    # whole comparison (was finished-result clips).
     ("IMG_7631", 0.99, 3.13, ("same", DOC_7631)),
-    ("IMG_7631", 3.13, 8.02, ("video", "IMG_7639", 0.30, FULL)),
+    ("IMG_7631", 3.13, 8.02, ("blurvid", "IMG_7631", 3.13, SIDE_CROP)),
     # Draft 7: "...lift alone" ran straight into "As you can see" - give it a
     # breath of the room's own background sound (from his pause at 8.78).
     # Draft 8: show the real side-by-side (sizer one side, lift alone the
@@ -80,10 +110,12 @@ SEGMENTS = [
     ("IMG_7631", 8.78, 9.08, ("blurvid", "IMG_7631", 8.02, SIDE_CROP)),
     ("IMG_7631", 8.02, 8.78, ("blurvid", "IMG_7631", 8.32, SIDE_CROP)),
     ("IMG_7631", 9.08, 11.20, ("blurvid", "IMG_7631", 9.08, SIDE_CROP)),
-    ("IMG_7631", 11.20, 12.74, ("video", "IMG_7635", 5.00, FULL)),
-    ("IMG_7631", 14.33, 15.34, ("video", "IMG_7635", 6.54, FULL)),
-    # WRAP-UP
-    ("IMG_7642", 0.22, 0.90, ("same", FULL)),
+    ("IMG_7631", 11.20, 12.74, ("blurvid", "IMG_7631", 11.20, SIDE_CROP)),
+    ("IMG_7631", 14.33, 15.34, ("same", DOC_7631)),
+    # WRAP-UP. Draft 9: the finished-result clip moves here as the reveal,
+    # after all the surgery footage ("So we're done" + a short breath).
+    ("IMG_7642", 0.22, 0.90, ("video", "IMG_7639", 0.30, FULL)),
+    ("IMG_7642", 7.80, 8.38, ("video", "IMG_7639", 0.98, FULL)),  # room tone
     # (procedure recap cut - it repeated the intro)
     # the "pull" line, over the straight-on result
     # photo_1 = most symmetrical result view (user note, draft 4).
@@ -107,6 +139,11 @@ CHUNKS = [
     "breast lift/reduction,",
     "and also *implant",
     "augmentation",
+    "The point here is",
+    "that this is before",
+    "any lift or augmentation.",
+    "This is augmentation",
+    "with the lift.",
     "On this side, we",
     "simulated a lift",
     "with an *implant,",
@@ -157,20 +194,22 @@ def lerp_expr(keys, idx, v0):
     return f"if(lt(t\\,{pts[0][0]:.3f})\\,{pts[0][1]}\\,{expr})"
 
 
-def blur_chain(v0):
-    """Soft round blur patches that follow each nipple track."""
-    r = BLUR_D // 2
-    n = len(NIPPLE_TRACKS)
+def blur_chain(clip, v0):
+    """Soft round blur patches that follow each nipple track of a clip."""
+    tracks = NIPPLE_TRACKS[clip]
+    n = len(tracks)
     parts = [f"split={n + 1}[base]" + "".join(f"[p{i}]" for i in range(n))]
-    for i, keys in enumerate(NIPPLE_TRACKS):
+    for i, (d, keys) in enumerate(tracks):
+        r = d // 2
         x, y = lerp_expr(keys, 1, v0), lerp_expr(keys, 2, v0)
         parts.append(
-            f"[p{i}]crop={BLUR_D}:{BLUR_D}:x={x}-{r}:y={y}-{r},"
-            f"gblur=sigma=24,format=rgba,"
+            f"[p{i}]crop={d}:{d}:x={x}-{r}:y={y}-{r},"
+            f"gblur=sigma=26,format=rgba,"
             f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
             f"a='255*clip(({r}-hypot(X-{r},Y-{r}))/22,0,1)'[q{i}]")
     prev = "base"
-    for i, keys in enumerate(NIPPLE_TRACKS):
+    for i, (d, keys) in enumerate(tracks):
+        r = d // 2
         x, y = lerp_expr(keys, 1, v0), lerp_expr(keys, 2, v0)
         out = f"o{i}"
         parts.append(f"[{prev}][q{i}]overlay=x={x}-{r}:y={y}-{r}:eval=frame[{out}]")
@@ -195,7 +234,7 @@ def build_segments():
         if prev and prev[0] == aclip and abs(prev[2] - a0) < 1e-6 and carry is not None:
             shift = carry - a0
             a0 = carry
-            if vis[0] == "video":
+            if vis[0] in ("video", "blurvid"):
                 vis = (vis[0], vis[1], vis[2] + shift, vis[3])
         nframes = max(1, round((a1 - a0) * FPS))
         dur = nframes / FPS
@@ -229,8 +268,10 @@ def build_segments():
                   "eq=contrast=1.04:saturation=1.03,format=yuv420p")
         elif vis[0] == "blurvid":
             _, vclip, v0, c = vis
-            vin = ["-ss", f"{v0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{vclip}.mp4")]
-            vf = blur_chain(v0) + "," + c + FINISH
+            # draft 10: footage pre-blurred frame by frame by track_blur.py
+            vin = ["-ss", f"{v0}", "-t", f"{dur + 0.25}", "-i",
+                   str(ROOT / "blurred" / f"{vclip}_blur.mp4")]
+            vf = c + FINISH
         elif vis[0] == "video":
             _, vclip, v0, c = vis
             vin = ["-ss", f"{v0}", "-t", f"{dur + 0.25}", "-i", str(RAW / f"{vclip}.mp4")]

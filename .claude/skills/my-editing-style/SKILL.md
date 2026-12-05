@@ -331,3 +331,19 @@ and what changed. Notes here override the rules above. -->
   See `NIPPLE_TRACKS` and `blur_chain()` in `examples/dr-lee-build.py`.
 - Give every video piece a little extra input (~0.25 s) and cut to an exact
   frame count, or very short pieces lose a frame.
+
+### 2026-12-05 - Dr. Lee, drafts 9 and 10
+- Order for a "compare the two sides" surgery video: show the earliest stage
+  first (one side done, the other untouched), then the mid-surgery
+  comparison he is pointing at, and only show finished-result shots AFTER
+  all the surgery footage ("So we're done" = the reveal).
+- Nipple blur size: cover the nipple/areola only, not the whole breast, so
+  viewers can see the shape he is talking about (raw nipple ~96 px, natural
+  areola ~124 px in 720p source). Grow it smoothly only during moments with
+  hands all over and a fast camera.
+- Small blurs need frame-accurate tracking: use
+  `examples/dr-lee-track_blur.py` (OpenCV template tracking between
+  hand-measured keyframes, forward + backward, falling back to the
+  measurements when a hand covers it). Check every frame at 5-10 fps,
+  zoomed in, before showing the user. A "nip slip" got through once when
+  keyframes were 0.4 s apart.
