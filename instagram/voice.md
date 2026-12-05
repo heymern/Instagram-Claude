@@ -183,3 +183,13 @@ These come from just a few videos. Add more as they come up.
   is plenty). Combine related thoughts into one paragraph; don't re-explain
   in the caption what Dr. Lee already explains in the video; product details
   (e.g. closure devices) only if they matter to the reader.
+
+## Cover photos
+
+- **Font:** Instrument Serif (free, OFL), files in `brand/fonts-open/`.
+  Captions inside videos stay in Advercase.
+- **Title style:** mix of capitals and normal case, with the small words in
+  italics, e.g. "LIFT *vs* / LIFT *with implant*". White, soft shadow.
+- Keep all text inside the middle 1080x1350 of the 1080x1920 cover (what the
+  profile grid shows). Generator example:
+  `instagram/posts/2026-12-dr-lee-lift-vs-lift-implant/cover.py`.
