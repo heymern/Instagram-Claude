@@ -172,5 +172,14 @@ These come from just a few videos. Add more as they come up.
 - **What the keyword sends them:** n/a
 - **Where my link goes:** Linktree in bio, with our website and booking link.
 - **Default close:** "Have questions about {{procedure}}? We're always happy to
-  walk you through it. Book a consultation through the link in our bio." Randy:
+  walk you through it. Book a consultation through the link in bio." Randy:
   "Come in and see us."
+- **Sign-off line (Dr. Lee surgical posts), after the close and before the
+  hashtags, exactly:**
+  `Dr. Edward Lee, MD, FACS • River Oaks – Houston, TX • nuveau.co [link in bio] • 713-999-1321`
+- **How to credit Dr. Lee in captions:** "Houston board-certified plastic
+  surgeon @dr.lee_htx". Don't add "since 2012" or years in practice.
+- **Caption length:** short and readable all the way through (~800 characters
+  is plenty). Combine related thoughts into one paragraph; don't re-explain
+  in the caption what Dr. Lee already explains in the video; product details
+  (e.g. closure devices) only if they matter to the reader.
