@@ -58,22 +58,33 @@ def title(img, y, k=1.0):
 
 
 def runs_line(img, cx, y, parts):
-    """One line of (text, font, size) runs centred on x=cx, baseline y. No shadow."""
+    """One line of runs centred on x=cx, baseline y. No shadow.
+    A run is (text, font_path, size); (None, None, px) adds a gap of px."""
     d = ImageDraw.Draw(img)
-    fonts = [(t, ImageFont.truetype(fp, sz)) for t, fp, sz in parts]
-    total = sum(f.getlength(t) for t, f in fonts)
-    x = cx - total / 2
-    for t, f in fonts:
-        d.text((x, y), t, font=f, fill=WHITE, anchor="ls")
-        x += f.getlength(t)
+    items = []
+    for t, fp, sz in parts:
+        if t is None:
+            items.append((None, None, sz))
+        else:
+            f = ImageFont.truetype(fp, sz)
+            items.append((t, f, f.getlength(t)))
+    x = cx - sum(w for _, _, w in items) / 2
+    for t, f, w in items:
+        if t is not None:
+            d.text((x, y), t, font=f, fill=WHITE, anchor="ls")
+        x += w
     return img
 
 
-def title2(img, cx, y, k=1.0):
-    """Two lines: "LIFT vs" (LIFT upright capitals, vs italic) / "Lift + implant"
-    (all italic). Centred on cx; y = baseline of line 1."""
-    img = runs_line(img, cx, y, [("LIFT ", REG, int(230 * k)), ("vs", ITA, int(120 * k))])
-    img = runs_line(img, cx, y + 150 * k, [("Lift + implant", ITA, int(150 * k))])
+def title2(img, cx, cy, k=1.0):
+    """Two lines: "LIFT vs" (LIFT upright capitals, vs italic, set close) /
+    "lift + implant" (all italic, lowercase). Line 1 is centred on (cx, cy):
+    cy is the vertical middle of the capitals."""
+    big = int(230 * k)
+    base = cy + big * 0.345           # capital height is ~0.69 of the size
+    img = runs_line(img, cx, base, [("LIFT", REG, big), (None, None, 14 * k),
+                                     ("vs", ITA, int(120 * k))])
+    img = runs_line(img, cx, base + 150 * k, [("lift + implant", ITA, int(150 * k))])
     return img
 
 
@@ -111,16 +122,9 @@ def main(frames):
     # crop so her midline is at x=540 and the breasts sit at the frame centre
     x0, y0 = 240, 28
     r = calm(ph.crop((x0, y0, x0 + W, y0 + H)), dim=0.9)
-    r = title2(r, W // 2, 995)  # between the breasts
+    r = title2(r, 544, 882)     # centred between the two N stickers (213,879)/(876,885)
     r.save(OUT / "cover-A-photo1.jpg", quality=95)
 
-    # B: IMG_7635 at 1.0 s (straight-on, more drape below for the title)
-    v = Image.open(frames / "r35_1.0.png").convert("RGB")           # 720x1280
-    # midline to x=540; as high as the frame allows (already at the top edge)
-    v = v.crop((6, 0, 646, 1138)).resize((W, H), Image.LANCZOS)
-    v = calm(v, dim=0.9)
-    v = title2(v, W // 2, 880)  # between the breasts
-    v.save(OUT / "cover-B-7635.jpg", quality=95)
     print("wrote", [p.name for p in sorted(OUT.glob("cover-*.jpg"))])
 
 
