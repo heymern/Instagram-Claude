@@ -193,7 +193,9 @@ skin tightening, ULTRA laser resurfacing, LET'S BREAK DOWN A brachioplasty).
   Captions inside videos stay in Advercase.
 - **Title:** one or two huge words (upright; mix CAPITALS and normal case, e.g.
   LIFT then Lift) with small words in
-  *italics*, stacked tight and centred, e.g. LIFT / *vs* / Lift / *+ implant*.
+  *italics*, centred, e.g. LIFT *vs* / *Lift + implant* (approved Dr. Lee cover).
+- **Subject centred:** crop so the main subject sits in the middle of the frame
+  and of the grid crop; the title can sit on the subject if it reads cleanly.
 - **Plain white type. No drop shadows, no dark bars or gradients.** If the
   photo is busy, dim the whole photo slightly instead.
 - **Labels:** small white tags with lavender italic text (like BEFORE / AFTER).

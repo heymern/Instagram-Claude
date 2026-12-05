@@ -57,6 +57,26 @@ def title(img, y, k=1.0):
     return img
 
 
+def runs_line(img, cx, y, parts):
+    """One line of (text, font, size) runs centred on x=cx, baseline y. No shadow."""
+    d = ImageDraw.Draw(img)
+    fonts = [(t, ImageFont.truetype(fp, sz)) for t, fp, sz in parts]
+    total = sum(f.getlength(t) for t, f in fonts)
+    x = cx - total / 2
+    for t, f in fonts:
+        d.text((x, y), t, font=f, fill=WHITE, anchor="ls")
+        x += f.getlength(t)
+    return img
+
+
+def title2(img, cx, y, k=1.0):
+    """Two lines: "LIFT vs" (LIFT upright capitals, vs italic) / "Lift + implant"
+    (all italic). Centred on cx; y = baseline of line 1."""
+    img = runs_line(img, cx, y, [("LIFT ", REG, int(230 * k)), ("vs", ITA, int(120 * k))])
+    img = runs_line(img, cx, y + 150 * k, [("Lift + implant", ITA, int(150 * k))])
+    return img
+
+
 def tag(img, cx, cy, s, size=50):
     """White tag with lavender italic text (house BEFORE/AFTER style)."""
     d = ImageDraw.Draw(img)
@@ -88,16 +108,18 @@ def main(frames):
     ph = Image.open(RAW / "photo_1.jpg").convert("RGB")             # 1500x2000
     z = 1.104
     ph = ph.resize((round(ph.width * z), round(ph.height * z)), Image.LANCZOS)
-    x0 = (ph.width - W) // 2
-    r = calm(ph.crop((x0, 288, x0 + W, 288 + H)), dim=0.9)
-    r = title(r, 830, k=0.9)    # centred, over the breasts (user note)
+    # crop so her midline is at x=540 and the breasts sit at the frame centre
+    x0, y0 = 240, 28
+    r = calm(ph.crop((x0, y0, x0 + W, y0 + H)), dim=0.9)
+    r = title2(r, W // 2, 995)  # between the breasts
     r.save(OUT / "cover-A-photo1.jpg", quality=95)
 
     # B: IMG_7635 at 1.0 s (straight-on, more drape below for the title)
     v = Image.open(frames / "r35_1.0.png").convert("RGB")           # 720x1280
-    v = v.crop((40, 81, 680, 81 + 1138)).resize((W, H), Image.LANCZOS)
+    # midline to x=540; as high as the frame allows (already at the top edge)
+    v = v.crop((6, 0, 646, 1138)).resize((W, H), Image.LANCZOS)
     v = calm(v, dim=0.9)
-    v = title(v, 830, k=0.9)    # centred, over the breasts (user note)
+    v = title2(v, W // 2, 880)  # between the breasts
     v.save(OUT / "cover-B-7635.jpg", quality=95)
     print("wrote", [p.name for p in sorted(OUT.glob("cover-*.jpg"))])
 
