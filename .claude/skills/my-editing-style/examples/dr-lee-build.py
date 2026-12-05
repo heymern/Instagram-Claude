@@ -129,7 +129,10 @@ SEGMENTS = [
     ("IMG_7642", 16.09, 16.70, ("photo", "photo_6.jpg", 1.00, 1.01, "brij")),
     ("IMG_7642", 19.08, 20.68, ("photo", "photo_6.jpg", 1.01, 1.04, "brij")),
     ("IMG_7642", 21.60, 23.19, ("same", FULL)),
-    ("IMG_7642", 23.19, 27.62, ("same", DOC_7642_PUNCH)),  # incl. "So... looking forward"
+    # draft 12: split at his pauses so each part can be level-matched
+    ("IMG_7642", 23.19, 24.60, ("same", DOC_7642_PUNCH)),  # for post-operative, uh,
+    ("IMG_7642", 24.60, 25.80, ("same", DOC_7642_PUNCH)),  # scarring. So,
+    ("IMG_7642", 25.80, 27.62, ("same", DOC_7642_PUNCH)),  # uh, looking forward... results
 ]
 END_CARD = ("IMG_7639", 5.0, 2.4)   # result shot that blurs under the logo
 
@@ -168,6 +171,7 @@ CHUNKS = [
     "her final results",
 ]
 
+LEVEL = "highpass=f=70,dynaudnorm=f=300:g=11:p=0.7:m=3.2:s=0"  # draft 12: even out his level (wrap-up was 4-8 dB quieter)
 PREVIEW = "--preview" in sys.argv
 
 
@@ -429,8 +433,43 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return spans
 
 
+def speech_db(path):
+    """Speech level: mean RMS of the loudest half of 50 ms windows."""
+    import numpy as np
+    import soundfile as sf
+    y, sr = sf.read(str(path))
+    if y.ndim > 1:
+        y = y.mean(axis=1)
+    w = int(0.05 * sr)
+    rms = sorted(float(np.sqrt(np.mean(y[i:i + w] ** 2))) for i in range(0, len(y) - w, w))
+    if not rms:
+        return None
+    top = rms[len(rms) // 2:]
+    db = 20 * np.log10(sum(top) / len(top) + 1e-9)
+    # room tone / breaths / very short pieces: leave alone
+    return db if (db > -35 and len(y) / sr >= 0.45) else None
+
+
+def level_match(wavs):
+    """Draft 12: lift quieter speech pieces toward the median (boost only,
+    max +8 dB) so his level stays even, e.g. the quieter wrap-up clip."""
+    levels = {w: speech_db(w) for w in wavs}
+    spoken = sorted(v for v in levels.values() if v is not None)
+    target = spoken[len(spoken) // 2]
+    for w, db in levels.items():
+        if db is None or db >= target - 1.0:
+            continue
+        gain = min(8.0, target - db)
+        tmp = w.with_suffix(".lvl.wav")
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(w), "-af", f"volume={gain:.2f}dB",
+             "-c:a", "pcm_s24le", str(tmp)])
+        tmp.replace(w)
+        print(f"  level: {w.name} {db:.1f} dB -> +{gain:.1f} dB")
+
+
 def main():
     files, wavs, timeline, t = build_segments()
+    level_match(wavs)
     endf, endw, end_start, total = build_end_card(t)
     files.append(endf)
     wavs.append(endw)
@@ -448,7 +487,7 @@ def main():
     spans = build_ass(words, total, end_start)
     # loudness pass 1
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(base), "-af",
-                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                        f"{LEVEL},loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True)
     js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={js['input_i']}:"
@@ -458,7 +497,7 @@ def main():
     ass = str(ROOT / "captions.ass").replace(":", "\\:")
     run(["ffmpeg", "-y", "-v", "error", "-i", str(base),
          "-vf", f"subtitles='{ass}':fontsdir='{FONTS}'",
-         "-af", f"highpass=f=70,{ln},aresample=192000,"
+         "-af", f"{LEVEL},{ln},aresample=192000,"
                 "alimiter=limit=0.74:attack=1:release=50:level=false,aresample=48000",
          "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
          "-movflags", "+faststart", "-c:a", "aac", "-b:a", "256k", str(out)])

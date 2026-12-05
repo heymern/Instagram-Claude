@@ -351,3 +351,12 @@ and what changed. Notes here override the rules above. -->
   pans. The nipple/areola can show before the first keyframe where it is
   measured. Add positions every 0.1 s while it comes in from the edge, and
   check edge frames as carefully as the middle.
+
+### 2026-12-05 - Dr. Lee, draft 12
+- The wrap-up clip (filmed from further away, sentences trailing off) was
+  4-8 dB quieter than the rest and the user noticed. Before mastering, MEASURE
+  the speech level of every line (not just whole-video LUFS) and even it out:
+  lift quieter speech pieces toward the median (boost only, max +8 dB,
+  split long clips at pauses), plus gentle dynaudnorm. Never boost room-tone
+  breaths. Report the per-line numbers. See `level_match()` in
+  `examples/dr-lee-build.py`.
