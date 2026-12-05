@@ -1,30 +1,32 @@
-"""Reel cover options for the Dr. Lee lift vs. lift + implant reel.
+"""Reel cover options for the Dr. Lee lift vs. lift + implant reel (v2).
 
-1080x1920. Everything important sits in the middle 1080x1350 (y 285-1635),
-which is what the profile grid shows. Patient images are written to
-exports/ (not committed). Run from the repo root:
+House cover style (from the Nuveau grid): one huge word in capitals with
+small italic words tucked tight above/below, centred, plain white, NO shadow,
+no dark bars. Labels are small white tags with lavender italic text (like the
+BEFORE/AFTER tags). Font: Instrument Serif (brand/fonts-open).
+
+1080x1920; everything important inside the middle 1080x1350 (grid crop).
+Patient images go to exports/ (not committed). Run from the repo root:
     python3 instagram/posts/2026-12-dr-lee-lift-vs-lift-implant/cover.py <frames_dir>
-where <frames_dir> holds side_8.9.png (blurred surgery frame) and
-lee_1.6.png (Dr. Lee) extracted from the footage.
+<frames_dir> holds side_8.9.png (blurred surgery frame) and lee_1.6.png.
 """
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 REPO = Path(__file__).resolve().parents[3]
 RAW = REPO / "raw" / "dr-lee-breast-aug-11-20"
 OUT = REPO / "exports"
-# Covers use Instrument Serif (user's cover font, OFL, kept in brand/fonts-open)
-FONT = str(REPO / "brand" / "fonts-open" / "InstrumentSerif-Regular.ttf")
-FONT_I = str(REPO / "brand" / "fonts-open" / "InstrumentSerif-Italic.ttf")
+REG = str(REPO / "brand" / "fonts-open" / "InstrumentSerif-Regular.ttf")
+ITA = str(REPO / "brand" / "fonts-open" / "InstrumentSerif-Italic.ttf")
 MONO = REPO / "brand" / "logos" / "nuveau-monogram-filled-wht.png"
 W, H = 1080, 1920
-GRID_TOP, GRID_BOT = 285, 1635
+WHITE = (255, 255, 255)
+LAV = (160, 140, 192)      # lavender for tag text on white
 
 
 def fit(img, cx=0.5, cy=0.5):
-    """Scale to cover 1080x1920, crop around (cx, cy) as fractions."""
     s = max(W / img.width, H / img.height)
     img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
     x = int(min(max(img.width * cx - W / 2, 0), img.width - W))
@@ -32,113 +34,77 @@ def fit(img, cx=0.5, cy=0.5):
     return img.crop((x, y, x + W, y + H))
 
 
-def shade(img, top=(0, 520, 0.62), bottom=(1300, 1920, 0.78)):
-    """Dark gradients at top and bottom so white text reads."""
-    ov = Image.new("L", (W, H), 0)
-    px = ov.load()
-    for yy in range(H):
-        a = 0.0
-        y0, y1, amax = top
-        if yy < y1:
-            a = max(a, amax * (1 - max(0, yy - y0) / (y1 - y0)))
-        y0, y1, amax = bottom
-        if yy > y0:
-            a = max(a, amax * min(1, (yy - y0) / (y1 - y0)))
-        v = int(255 * a)
-        for xx in range(W):
-            px[xx, yy] = v
-    black = Image.new("RGB", (W, H), (0, 0, 0))
-    return Image.composite(black, img, ov)
+def calm(img, dim=0.86, sat=0.9):
+    """Gentle overall dim/desaturate so white type reads - no shadows, no bars."""
+    img = ImageEnhance.Color(img).enhance(sat)
+    return ImageEnhance.Brightness(img).enhance(dim)
 
 
-def rich_line(img, cy, parts):
-    """One centred line made of (text, font_path, size) runs, soft shadow."""
-    runs = [(s, ImageFont.truetype(fp, sz)) for s, fp, sz in parts]
-    widths = [f.getlength(s) for s, f in runs]
-    x = W / 2 - sum(widths) / 2
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ds = ImageDraw.Draw(sh)
-    pos = []
-    for (s, f), w in zip(runs, widths):
-        ds.text((x + 3, cy + 5), s, font=f, fill=(0, 0, 0, 170), anchor="ls")
-        pos.append((x, s, f))
-        x += w
-    sh = sh.filter(ImageFilter.GaussianBlur(8))
-    img = Image.alpha_composite(img.convert("RGBA"), sh)
+def centred(d, cy, s, path, size, fill=WHITE, dx=0):
+    f = ImageFont.truetype(path, size)
+    d.text((W / 2 + dx, cy), s, font=f, fill=fill, anchor="ms")
+
+
+def title(img, y, k=1.0):
+    """LIFT / vs / LIFT / with implant - stacked tight, like BUSY or GOLD STANDARD.
+    y = baseline of the first LIFT; k scales the whole block."""
     d = ImageDraw.Draw(img)
-    for x, s, f in pos:
-        d.text((x, cy), s, font=f, fill=(255, 255, 255), anchor="ls")
+    centred(d, y, "LIFT", REG, int(300 * k))
+    centred(d, y + 92 * k, "vs", ITA, int(120 * k))
+    centred(d, y + 330 * k, "LIFT", REG, int(300 * k))
+    centred(d, y + 432 * k, "with implant", ITA, int(132 * k))
     return img
 
 
-def text(img, xy, s, size, anchor="mm", fill=(255, 255, 255), italic=False):
-    f = ImageFont.truetype(FONT_I if italic else FONT, size)
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((xy[0] + 3, xy[1] + 4), s, font=f, fill=(0, 0, 0, 170), anchor=anchor)
-    sh = sh.filter(ImageFilter.GaussianBlur(7))
-    img = Image.alpha_composite(img.convert("RGBA"), sh)
-    ImageDraw.Draw(img).text(xy, s, font=f, fill=fill, anchor=anchor)
+def tag(img, cx, cy, s, size=50):
+    """White tag with lavender italic text (house BEFORE/AFTER style)."""
+    d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(ITA, size)
+    w = f.getlength(s)
+    pad_x, h = 26, size + 18
+    box = [cx - w / 2 - pad_x, cy - h / 2, cx + w / 2 + pad_x, cy + h / 2]
+    d.rectangle(box, fill=WHITE)
+    d.text((cx, cy + 2), s, font=f, fill=LAV, anchor="mm")
     return img
 
 
-def monogram(img, cy, size=96):
+def monogram(img, cy, size=84):
     m = Image.open(MONO).convert("RGBA")
     m = m.resize((size, round(m.height * size / m.width)), Image.LANCZOS)
     img = img.convert("RGBA")
     img.alpha_composite(m, (W // 2 - size // 2, cy - m.height // 2))
-    return img
-
-
-def title_block(img, y=430):
-    # "LIFT vs / LIFT with implant": caps upright, small words italic
-    big, small = 168, 132
-    img = rich_line(img, y + 40, [("LIFT ", FONT, big), ("vs", FONT_I, small)])
-    img = rich_line(img, y + 212, [("LIFT ", FONT, big), ("with implant", FONT_I, small)])
-    return img
-
-
-def label(img, xy_text, xy_point, s):
-    d = ImageDraw.Draw(img)
-    d.line([xy_text[0], xy_text[1] + 40, xy_point[0], xy_point[1]], fill=(255, 255, 255), width=3)
-    d.ellipse([xy_point[0] - 7, xy_point[1] - 7, xy_point[0] + 7, xy_point[1] + 7],
-              outline=(255, 255, 255), width=3)
-    return text(img, xy_text, s, 64, italic=True)
+    return img.convert("RGB")
 
 
 def main(frames):
     frames = Path(frames)
     OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("cover-*.jpg"):
+        old.unlink()
 
-    # A: the result (most symmetrical front view, N stickers)
-    a = fit(Image.open(RAW / "photo_1.jpg").convert("RGB"), 0.5, 0.52)
-    a = shade(a)
-    a = title_block(a)
-    a = text(a, (W // 2, 1480), "Dr. Lee shows the difference", 62, italic=True)
-    a = monogram(a, 1580)
-    a.convert("RGB").save(OUT / "cover-A-result.jpg", quality=95)
-
-    # B: the side-by-side in surgery (blurred frame, hands clear), sides labelled
+    # 1: side-by-side in surgery, sides tagged. Crop stops above the tray.
     src = Image.open(frames / "side_8.9.png").convert("RGB")       # 720x1280
-    crop = src.crop((170, 150, 170 + 560, 150 + 996))               # 9:16
-    b = crop.resize((W, H), Image.LANCZOS)
-    # bottom fades to near-black by y=1500 so the tissue tray never shows
-    b = shade(b, top=(0, 620, 0.7), bottom=(1230, 1500, 0.97))
-    b = title_block(b, y=410)
-    b = b.convert("RGB")
-    b = label(b, (300, 740), (430, 935), "Lift + implant")      # sizer side, upper pole
-    b = label(b, (790, 740), (840, 955), "Lift alone")          # lift-only side, upper pole
-    b = text(b, (W // 2, 1490), "Dr. Lee shows the difference", 62, italic=True)
-    b = monogram(b, 1590)
-    b.convert("RGB").save(OUT / "cover-B-comparison.jpg", quality=95)
+    crop = src.crop((170, 40, 170 + 520, 40 + 924))                  # 9:16
+    a = calm(crop.resize((W, H), Image.LANCZOS), dim=0.86)
+    a = title(a, 600)
+    a = tag(a, 330, 1330, "with implant")                             # sizer side
+    a = tag(a, 790, 1330, "lift alone")                               # lift-only side
+    a.save(OUT / "cover-1-comparison.jpg", quality=95)
 
-    # C: Dr. Lee in the OR
+    # 2: Dr. Lee in the OR (no patient in frame); title on his gown, face clear
     c = Image.open(frames / "lee_1.6.png").convert("RGB")
-    c = fit(c.crop((0, 0, 620, 1102)), 0.5, 0.45)
-    c = shade(c, top=(0, 640, 0.7), bottom=(1250, 1920, 0.85))
-    c = title_block(c)
-    c = text(c, (W // 2, 1470), "Dr. Lee explains", 66, italic=True)
-    c = monogram(c, 1575)
-    c.convert("RGB").save(OUT / "cover-C-dr-lee.jpg", quality=95)
+    c = calm(c.crop((0, 230, 560, 230 + 996)).resize((W, H), Image.LANCZOS), dim=0.88)
+    c = title(c, 1050, k=0.9)
+    c.save(OUT / "cover-2-dr-lee.jpg", quality=95)
+
+    # 3: the result up top, title on the plain green drape below
+    ph = Image.open(RAW / "photo_1.jpg").convert("RGB")             # 1500x2000
+    z = 1.104                                                        # 0.96 fit x 1.15
+    ph = ph.resize((round(ph.width * z), round(ph.height * z)), Image.LANCZOS)
+    x0 = (ph.width - W) // 2
+    r = calm(ph.crop((x0, 288, x0 + W, 288 + H)), dim=0.9)
+    r = title(r, 1195, k=0.9)
+    r.save(OUT / "cover-3-result.jpg", quality=95)
     print("wrote", [p.name for p in sorted(OUT.glob("cover-*.jpg"))])
 
 

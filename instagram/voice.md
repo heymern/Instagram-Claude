@@ -186,10 +186,18 @@ These come from just a few videos. Add more as they come up.
 
 ## Cover photos
 
+Matches the existing grid (How to look BUSY at work, the GOLD STANDARD of
+skin tightening, ULTRA laser resurfacing, LET'S BREAK DOWN A brachioplasty).
+
 - **Font:** Instrument Serif (free, OFL), files in `brand/fonts-open/`.
   Captions inside videos stay in Advercase.
-- **Title style:** mix of capitals and normal case, with the small words in
-  italics, e.g. "LIFT *vs* / LIFT *with implant*". White, soft shadow.
-- Keep all text inside the middle 1080x1350 of the 1080x1920 cover (what the
-  profile grid shows). Generator example:
+- **Title:** one or two huge words in CAPITALS (upright) with small words in
+  *italics*, stacked tight and centred, e.g. LIFT / *vs* / LIFT / *with implant*.
+- **Plain white type. No drop shadows, no dark bars or gradients.** If the
+  photo is busy, dim the whole photo slightly instead.
+- **Labels:** small white tags with lavender italic text (like BEFORE / AFTER).
+- Never put the title over a face or over the main subject: put it on a plain
+  area (gown, drape, wall). No logo in the middle of the picture.
+- Keep everything inside the middle 1080x1350 of the 1080x1920 cover (what
+  the profile grid shows). Generator:
   `instagram/posts/2026-12-dr-lee-lift-vs-lift-implant/cover.py`.
