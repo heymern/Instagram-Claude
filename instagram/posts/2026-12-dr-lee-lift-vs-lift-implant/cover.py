@@ -90,14 +90,14 @@ def main(frames):
     ph = ph.resize((round(ph.width * z), round(ph.height * z)), Image.LANCZOS)
     x0 = (ph.width - W) // 2
     r = calm(ph.crop((x0, 288, x0 + W, 288 + H)), dim=0.9)
-    r = title(r, 1195, k=0.9)
+    r = title(r, 830, k=0.9)    # centred, over the breasts (user note)
     r.save(OUT / "cover-A-photo1.jpg", quality=95)
 
     # B: IMG_7635 at 1.0 s (straight-on, more drape below for the title)
     v = Image.open(frames / "r35_1.0.png").convert("RGB")           # 720x1280
     v = v.crop((40, 81, 680, 81 + 1138)).resize((W, H), Image.LANCZOS)
     v = calm(v, dim=0.9)
-    v = title(v, 1200, k=0.9)
+    v = title(v, 830, k=0.9)    # centred, over the breasts (user note)
     v.save(OUT / "cover-B-7635.jpg", quality=95)
     print("wrote", [p.name for p in sorted(OUT.glob("cover-*.jpg"))])
 
