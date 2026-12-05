@@ -347,3 +347,7 @@ and what changed. Notes here override the rules above. -->
   measurements when a hand covers it). Check every frame at 5-10 fps,
   zoomed in, before showing the user. A "nip slip" got through once when
   keyframes were 0.4 s apart.
+- (draft 11) Watch for a breast ENTERING frame from an edge as the camera
+  pans. The nipple/areola can show before the first keyframe where it is
+  measured. Add positions every 0.1 s while it comes in from the edge, and
+  check edge frames as carefully as the middle.

@@ -35,7 +35,8 @@ MIN_SCORE = 0.55   # below this the match is not trusted
 FEATHER = 14       # soft edge of the blur, px
 # Busy windows (hands all over, fast camera): no auto-tracking, follow the
 # dense hand measurements, and grow the blur so a +-30 px error can't show.
-BUSY = {"IMG_7631": {0: [(3.25, 4.05), (5.45, 7.45)]}}
+BUSY = {"IMG_7631": {0: [(3.25, 4.05), (5.45, 7.45)]},
+        "IMG_7629": {1: [(20.85, 21.85)]}}   # untouched side entering frame
 BIG_D = 150
 RAMP = 0.2         # s to grow/shrink the blur at a busy window edge
 
