@@ -25,7 +25,12 @@ TRACK = -0.02          # letter spacing as a fraction of size (close-ish)
 BRIGHT = ("curves=all='0/0 0.25/0.29 0.5/0.57 0.8/0.86 1/1',"
           "eq=contrast=1.02:saturation=1.04,colorbalance=rm=0.015:bm=-0.015")
 
-FRAMES = {"6362-1.8-slim": ("IMG_6362", 1.8, 1.0), "6362-1.8-slim-more": ("IMG_6362", 1.8, 1.5)}
+FRAMES = {"6362-1.8-slim-more": ("IMG_6362", 1.8, 1.5)}
+# 6368 at 2.9 s, cropped in from the 2160x3840 source: keeps the front of
+# Maria's face (cuts the side of her head and under-chin) and makes the
+# patient's face bigger. (x, y, w) of a 9:16 crop.
+CROPS = {"6368-2.9-tight": ("IMG_6368", 2.9, (450, 800, 1710)),
+         "6368-2.9-mild": ("IMG_6368", 2.9, (190, 338, 1970))}
 
 
 def slim_neck(img, k):
@@ -44,6 +49,17 @@ def slim_neck(img, k):
     mx -= k * 9 * g(175, 885, 40, 60)
     out = cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     return Image.fromarray(out[:, :, ::-1].copy())
+
+
+def crop_frame(clip, t, box):
+    x, y, w = box
+    h = round(w * 16 / 9)
+    out = SCR / f"{clip}_{t}_crop.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(RAW / f"{clip}.mov"),
+                    "-frames:v", "1", "-vf",
+                    f"crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,{BRIGHT}", str(out)],
+                   check=True)
+    return Image.open(out).convert("RGB")
 
 
 def frame(clip, t):
@@ -90,6 +106,8 @@ def main():
             img = slim_neck(img, slim)
         img = title(img)
         img.save(OUT / f"cover-maria-ultra-{key}.jpg", quality=95)
+    for key, (clip, t, box) in CROPS.items():
+        title(crop_frame(clip, t, box)).save(OUT / f"cover-maria-ultra-{key}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-maria-ultra-*.jpg")))
 
 
