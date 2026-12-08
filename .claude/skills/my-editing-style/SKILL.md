@@ -370,3 +370,7 @@ and what changed. Notes here override the rules above. -->
   soft grey, deeper shadows, slightly warm, less saturated, soft vignette
   (see GRADE in raw/2026-09-22-shoot/edit/build_story.py; copy into
   examples/ once final).
+- Text overlay (hook line held through a treatment story): NO shadow, plain
+  white Advercase, centred in the middle of the frame (x 540, y 960).
+  Same no-shadow preference as covers. Captions on talking videos had a
+  soft shadow and were approved; ask before changing those.
