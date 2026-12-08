@@ -25,7 +25,8 @@ TRACK = -0.02          # letter spacing as a fraction of size (close-ish)
 BRIGHT = ("curves=all='0/0 0.25/0.29 0.5/0.57 0.8/0.86 1/1',"
           "eq=contrast=1.02:saturation=1.04,colorbalance=rm=0.015:bm=-0.015")
 
-FRAMES = {"6387": ("IMG_6387", 2.0), "6368": ("IMG_6368", 1.8)}
+FRAMES = {"6368-1.8": ("IMG_6368", 1.8), "6368-0.7": ("IMG_6368", 0.7),
+          "6368-2.9": ("IMG_6368", 2.9), "6362-1.8": ("IMG_6362", 1.8)}
 
 
 def frame(clip, t):
@@ -52,10 +53,10 @@ def line(d, cy, s, path, size):
 
 
 def title(img):
-    """the treatment / I'D BOOK / before January 1st - block centred on y=960."""
+    """The treatment / I'D BOOK / before January 1st - block centred on y=960."""
     d = ImageDraw.Draw(img)
-    rows = [("the treatment", ITA, 104), ("I'D BOOK", REG, 210), ("before January 1st", ITA, 104)]
-    gaps = [124, 134]                       # centre-to-centre spacing (close-ish)
+    rows = [("The treatment", ITA, 104), ("I'D BOOK", REG, 210), ("before January 1st", ITA, 104)]
+    gaps = [148, 134]                       # more room above I'D BOOK so gaps look even
     total = sum(gaps)
     y = 960 - total / 2 + 8
     for (s, p, sz), g in zip(rows, gaps + [0]):
