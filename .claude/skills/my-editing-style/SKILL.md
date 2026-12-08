@@ -360,3 +360,13 @@ and what changed. Notes here override the rules above. -->
   split long clips at pauses), plus gentle dynaudnorm. Never boost room-tone
   breaths. Report the per-line numbers. See `level_match()` in
   `examples/dr-lee-build.py`.
+
+### 2026-12-08 - Maria, ULTRA laser (treatment story)
+- Tried ASMR (real treatment sound): user passed. Default for treatment
+  stories is a silent export; music goes on in Instagram.
+- Pacing: shorter clips (~1.5-2 s) and quicker crossfades (~0.25 s);
+  target 22-24 s total. The 0.4 s fades / 2.5-3 s clips felt slow.
+- "Medium" moody grade approved for bright white treatment rooms: walls to
+  soft grey, deeper shadows, slightly warm, less saturated, soft vignette
+  (see GRADE in raw/2026-09-22-shoot/edit/build_story.py; copy into
+  examples/ once final).
