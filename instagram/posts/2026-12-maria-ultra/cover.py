@@ -25,8 +25,25 @@ TRACK = -0.02          # letter spacing as a fraction of size (close-ish)
 BRIGHT = ("curves=all='0/0 0.25/0.29 0.5/0.57 0.8/0.86 1/1',"
           "eq=contrast=1.02:saturation=1.04,colorbalance=rm=0.015:bm=-0.015")
 
-FRAMES = {"6368-1.8": ("IMG_6368", 1.8), "6368-0.7": ("IMG_6368", 0.7),
-          "6368-2.9": ("IMG_6368", 2.9), "6362-1.8": ("IMG_6362", 1.8)}
+FRAMES = {"6362-1.8-slim": ("IMG_6362", 1.8, 1.0), "6362-1.8-slim-more": ("IMG_6362", 1.8, 1.5)}
+
+
+def slim_neck(img, k):
+    """Subtle neck slimming (user request; check Maria is happy with it).
+    Smooth local warp: lifts the under-chin line and brings both neck edges in.
+    Coordinates are for IMG_6362 at 1.8 s on the 1080x1920 frame."""
+    import numpy as np, cv2
+    a = np.array(img)[:, :, ::-1]
+    hh, ww = a.shape[:2]
+    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+    mx, my = xx.copy(), yy.copy()
+    def g(cx, cy, sx, sy):
+        return np.exp(-(((xx - cx) / sx) ** 2 + ((yy - cy) / sy) ** 2) / 2)
+    my += k * 11 * g(240, 805, 95, 32)
+    mx += k * 12 * g(345, 905, 26, 75)
+    mx -= k * 9 * g(175, 885, 40, 60)
+    out = cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    return Image.fromarray(out[:, :, ::-1].copy())
 
 
 def frame(clip, t):
@@ -67,8 +84,11 @@ def title(img):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    for key, (clip, t) in FRAMES.items():
-        img = title(frame(clip, t))
+    for key, (clip, t, slim) in FRAMES.items():
+        img = frame(clip, t)
+        if slim:
+            img = slim_neck(img, slim)
+        img = title(img)
         img.save(OUT / f"cover-maria-ultra-{key}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-maria-ultra-*.jpg")))
 
