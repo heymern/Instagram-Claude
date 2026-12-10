@@ -374,3 +374,14 @@ and what changed. Notes here override the rules above. -->
   white Advercase, centred in the middle of the frame (x 540, y 960).
   Same no-shadow preference as covers. Captions on talking videos had a
   soft shadow and were approved; ask before changing those.
+
+### 2026-12-10 - Maria, ULTRA laser: FINAL approved
+- Treatment story, 22.7 s, 13 shots + logo end card, 0.25 s crossfades,
+  medium moody grade, silent export. Hook line held on screen the whole
+  time ("The treatment I'd book / before January 1st"), Advercase, white,
+  no shadow, centred; treatment details go in the caption, not on screen.
+  Reusable: `examples/maria-ultra-build_story.py` + `maria-ultra-overlay.ass`.
+- Cover (separate from the video): light and bright, not the moody grade;
+  most flattering frame (team member unmasked); crop in to flatter faces;
+  subtle retouch only when asked, and remind the user to check with the
+  person.
