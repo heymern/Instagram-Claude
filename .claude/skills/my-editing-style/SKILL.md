@@ -391,6 +391,10 @@ and what changed. Notes here override the rules above. -->
   light, near-neutral pixels (LAB b* > 6, a* <= 3) back to the clean glass
   colour, frame by frame. Protect people with a DeepLab v3 person mask
   (TFLite via ai-edge-litert; model from storage.googleapis.com/mediapipe-models)
-  AND a skin-colour guard (skip a* >= 7): the mask alone misses thin,
+  AND a skin-colour guard (skip a* >= 10; rust stains reach a* ~6): the mask alone misses thin,
   fast-moving arms and the hand went grey. Check every few frames where
   limbs move. Scripts: `examples/window-clean.py`, `window-clean_video.py`.
+- Stains are darker as well as warmer: also lift brightness in proportion
+  to the stain (b* 20 -> about +28 L). Fixing colour only left a grey-brown
+  smudge under "AU" that the user still saw. Measure the leftover patch
+  against clean glass (L ~186) before calling it done.

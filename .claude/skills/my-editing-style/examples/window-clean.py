@@ -31,14 +31,16 @@ def clean(bgr, pmask, strength=1.0):
     # haze = warm (yellow/red) and fairly light; ramp in above b*=6
     warm = np.clip((b - 6) / 14, 0, 1) * np.clip((L - 110) / 40, 0, 1)
     # never touch skin: stains are neutral-red (a* <= 3), skin is pinker (a* 11+)
-    not_skin = np.clip((7 - a) / 4, 0, 1)
+    not_skin = np.clip((10 - a) / 3, 0, 1)   # rust stains reach a*~6; skin is 11+
     w = strength * warm * not_skin * (1 - pmask)
     w = cv2.GaussianBlur(w, (0, 0), 3)
     # pull colour toward the clean frosted glass (slightly cool grey)
     a2 = a * (1 - w) + (-1.5) * w
     b2 = b * (1 - w) + (-1.5) * w
     # stains also darken the glass: lift lightness a touch where we cleaned
-    L2 = L + 10 * w
+    # stains are also darker than clean glass: lift brightness in proportion
+    # to how stained the pixel was (b* 20 -> +28), capped
+    L2 = L + w * np.clip((b - 6) * 2.0, 0, 35)
     out = np.dstack([np.clip(L2, 0, 255), a2 + 128, b2 + 128]).astype(np.uint8)
     return cv2.cvtColor(out, cv2.COLOR_LAB2BGR)
 
