@@ -385,3 +385,12 @@ and what changed. Notes here override the rules above. -->
   most flattering frame (team member unmasked); crop in to flatter faces;
   subtle retouch only when asked, and remind the user to check with the
   person.
+
+### 2026-12-11 - Cleaning dirty windows (Dr. Lee outside the building)
+- Orange-brown haze on the frosted front windows can be removed: shift warm,
+  light, near-neutral pixels (LAB b* > 6, a* <= 3) back to the clean glass
+  colour, frame by frame. Protect people with a DeepLab v3 person mask
+  (TFLite via ai-edge-litert; model from storage.googleapis.com/mediapipe-models)
+  AND a skin-colour guard (skip a* >= 7): the mask alone misses thin,
+  fast-moving arms and the hand went grey. Check every few frames where
+  limbs move. Scripts: `examples/window-clean.py`, `window-clean_video.py`.
