@@ -174,6 +174,11 @@ These come from just a few videos. Add more as they come up.
 - **Default close:** "Have questions about {{procedure}}? We're always happy to
   walk you through it. Book a consultation through the link in bio." Randy:
   "Come in and see us."
+- **Med spa / laser close:** "We know lasers can feel overwhelming. That's why our
+  team offers a complimentary skin analysis..." (the analysis is free). Prefer this
+  over "book a consultation" for laser and skin treatments.
+- **Treatment explanations:** keep the "how it works" out of captions unless asked;
+  show the result and lead with the client's concerns and goals.
 - **Sign-off line (Dr. Lee surgical posts), after the close and before the
   hashtags, exactly:**
   `Dr. Edward Lee, MD, FACS • River Oaks – Houston, TX • nuveau.co [link in bio] • 713-999-1321`
