@@ -66,14 +66,22 @@ def last_surgeries(img, base):
     return runs_line(img, base + 140, [("surgeries of 2026", ITA, 128)])
 
 
+def today_in_the_or(img, base):
+    """TODAY / in the OR - user's pick of words. Big upright TODAY, italic
+    line under it with OR kept in capitals."""
+    img = runs_line(img, base, [("TODAY", REG, 270)])
+    return runs_line(img, base + 140, [("in the OR", ITA, 140)])
+
+
 def main(frames):
     frames = Path(frames)
     OUT.mkdir(exist_ok=True)
     smile = frame(frames / "full_4.9.png", (1126, 1098), 1.7, face_y=650)
     calm = frame(frames / "full_47.3.png", (1154, 1463), 1.7, face_y=650)
+    for old in OUT.glob("cover-dr-lee-recap-*.jpg"):
+        old.unlink()
     for name, img in (("smile", smile), ("calm", calm)):
-        no_slowing_down(img.copy(), 1360).save(OUT / f"cover-dr-lee-recap-no-slowing-down-{name}.jpg", quality=95)
-        last_surgeries(img.copy(), 1370).save(OUT / f"cover-dr-lee-recap-last-surgeries-{name}.jpg", quality=95)
+        today_in_the_or(img.copy(), 1370).save(OUT / f"cover-dr-lee-recap-today-in-the-or-{name}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-dr-lee-recap-*.jpg")))
 
 
