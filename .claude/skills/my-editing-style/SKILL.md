@@ -386,6 +386,23 @@ and what changed. Notes here override the rules above. -->
   subtle retouch only when asked, and remind the user to check with the
   person.
 
+### 2026-12-23 - Dr. Lee, surgery-day recap (IMG_2217), draft 2
+- Phone filmed a few feet away in a noisy OR: ffmpeg denoise (afftdn,
+  anlmdn) made his voice "a little muffled". User wants "studio
+  enhancement". Use DeepFilterNet3 (local, free; venv ~/dfn-venv, model
+  from raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/
+  DeepFilterNet3.zip, run with `--atten-lim 28`), then EQ: -3 dB at 250 Hz,
+  +3 dB at 3.5 kHz, +2 dB shelf at 9 kHz, 3:1 compression, light de-ess.
+  Noise went from 12 dB under speech to 34 dB under, highs kept. (The
+  ElevenLabs key lacks the audio_isolation permission.)
+- "Shorter" still means keep his personal context lines ("It's been a very
+  busy few weeks"): the user asked for that one back. Cut repeats and
+  side explanations first.
+- Talking-head shot from far away: virtual camera that follows his face
+  (`track_face.py` + `frame_view()` in
+  raw/2026-12-22-dr-lee-talking/edit/build.py), alternating 1.3x and 1.6x
+  framing at each cut, with a slow push inside each piece.
+
 ### 2026-12-11 - Cleaning dirty windows (Dr. Lee outside the building)
 - Orange-brown haze on the frosted front windows can be removed: shift warm,
   light, near-neutral pixels (LAB b* > 6, a* <= 3) back to the clean glass
