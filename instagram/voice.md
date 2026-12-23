@@ -209,5 +209,8 @@ skin tightening, ULTRA laser resurfacing, LET'S BREAK DOWN A brachioplasty).
 - Never put the title over a face or over the main subject: put it on a plain
   area (gown, drape, wall). No logo in the middle of the picture.
 - Keep everything inside the middle 1080x1350 of the 1080x1920 cover (what
-  the profile grid shows). Generator:
+  the profile grid shows).
+  Centre the title vertically in that grid crop (around y 960), not low on
+  the frame: the user asked for this on the Dr. Lee "TODAY in the OR"
+  cover. Zoom out on the subject if needed so the title fits below the face. Generator:
   `instagram/posts/2026-12-dr-lee-lift-vs-lift-implant/cover.py`.

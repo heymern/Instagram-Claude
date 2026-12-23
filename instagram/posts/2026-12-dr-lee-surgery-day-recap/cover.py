@@ -69,19 +69,19 @@ def last_surgeries(img, base):
 def today_in_the_or(img, base):
     """TODAY / in the OR - user's pick of words. Big upright TODAY, italic
     line under it with OR kept in capitals."""
-    img = runs_line(img, base, [("TODAY", REG, 270)])
-    return runs_line(img, base + 140, [("in the OR", ITA, 140)])
+    img = runs_line(img, base, [("TODAY", REG, 235)])
+    return runs_line(img, base + 125, [("in the OR", ITA, 125)])
 
 
 def main(frames):
     frames = Path(frames)
     OUT.mkdir(exist_ok=True)
-    smile = frame(frames / "full_4.9.png", (1126, 1098), 1.7, face_y=650)
-    calm = frame(frames / "full_47.3.png", (1154, 1463), 1.7, face_y=650)
+    smile = frame(frames / "full_4.9.png", (1126, 1098), 1.30, face_y=610)
+    calm = frame(frames / "full_47.3.png", (1154, 1463), 1.30, face_y=610)
     for old in OUT.glob("cover-dr-lee-recap-*.jpg"):
         old.unlink()
     for name, img in (("smile", smile), ("calm", calm)):
-        today_in_the_or(img.copy(), 1370).save(OUT / f"cover-dr-lee-recap-today-in-the-or-{name}.jpg", quality=95)
+        today_in_the_or(img.copy(), 1075).save(OUT / f"cover-dr-lee-recap-today-in-the-or-{name}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-dr-lee-recap-*.jpg")))
 
 
