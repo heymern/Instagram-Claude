@@ -177,6 +177,13 @@ These come from just a few videos. Add more as they come up.
 - **Med spa / laser close:** "We know lasers can feel overwhelming. That's why our
   team offers a complimentary skin analysis..." (the analysis is free). Prefer this
   over "book a consultation" for laser and skin treatments.
+- **Trending audio:** when a reel uses a trending sound with a claim in it
+  (e.g. "400% more collagen"), the caption doesn't repeat or source the claim
+  as fact; nod to the audio ("You've heard the audio") and show our team doing
+  the treatment.
+- **Collab posts with a team member** (e.g. Elena's microneedling reel, posted
+  on the practice account and hers): name her in the caption so it reads
+  right on both accounts.
 - **Treatment explanations:** keep the "how it works" out of captions unless asked;
   show the result and lead with the client's concerns and goals.
 - **Sign-off line (Dr. Lee surgical posts), after the close and before the
