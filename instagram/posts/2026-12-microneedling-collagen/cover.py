@@ -90,8 +90,8 @@ def t_over30(img, cy):
     """over 30? / this is for you.  - user note: "over 30?" in italics,
     "this is for you." upright (not italic)."""
     base = cy + 240 * 0.345
-    line(img, base, "over 30?", ITA, 250)
-    line(img, base + 140, "this is for you.", REG, 130)
+    line(img, base, "Over 30?", ITA, 250)
+    line(img, base + 140, "This is for you.", REG, 130)
     return img
 
 
