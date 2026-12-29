@@ -41,16 +41,71 @@ def title(img, cy):
     return img
 
 
+def runs(img, y, parts):
+    """Centred line of (text, font, size) runs; (None, None, px) is a gap."""
+    d = ImageDraw.Draw(img)
+    items = [(t, ImageFont.truetype(f, z) if t else None,
+              ImageFont.truetype(f, z).getlength(t) if t else z) for t, f, z in parts]
+    x = W / 2 - sum(w for *_, w in items) / 2
+    for t, f, w in items:
+        if t:
+            d.text((x, y), t, font=f, fill=WHITE, anchor="ls")
+        x += w
+
+
+def t_400(img, cy):
+    """400% / more collagen?  - the audio's payoff number, huge."""
+    base = cy + 330 * 0.345
+    line(img, base, "400%", REG, 330)
+    line(img, base + 130, "more collagen?", ITA, 130)
+    return img
+
+
+def t_hype(img, cy):
+    """worth the HYPE? / microneedling"""
+    base = cy + 250 * 0.345
+    runs(img, base, [("worth the", ITA, 110), (None, None, 16), ("HYPE?", REG, 250)])
+    line(img, base + 130, "microneedling", ITA, 130)
+    return img
+
+
+def t_elena(img, cy):
+    """Elena's / COLLAGEN / boost - for the collab post"""
+    base = cy + 220 * 0.345
+    line(img, base - 175, "Elena’s", ITA, 120)
+    line(img, base, "COLLAGEN", REG, 220)
+    line(img, base + 125, "boost", ITA, 130)
+    return img
+
+
+def t_glow(img, cy):
+    """the GLOW / starts with collagen"""
+    base = cy + 300 * 0.345
+    runs(img, base, [("the", ITA, 120), (None, None, 16), ("GLOW", REG, 300)])
+    line(img, base + 130, "starts with collagen", ITA, 110)
+    return img
+
+
+# (name, frame time, title function, title centre y)
+OPTIONS = [
+    ("how-much", "0.3", title, 930),
+    ("how-much", "9.0", title, 930),
+    ("400", "0.3", t_400, 830),   # higher: keeps "more collagen?" off her face
+    ("hype", "9.0", t_hype, 930),
+    ("elena", "8.2", t_elena, 960),
+    ("glow", "1.5", t_glow, 900),
+]
+
+
 def main(frames):
     frames = Path(frames)
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("cover-microneedling-*.jpg"):
         old.unlink()
-    picks = {"9.0": 930, "0.3": 930}     # frame -> title centre y
-    for t, cy in picks.items():
+    for name, t, fn, cy in OPTIONS:
         img = Image.open(frames / f"full_{t}.png").convert("RGB")
         img = bright(img, dim=0.82)   # a touch darker so the white title reads (no shadow)
-        title(img, cy).save(OUT / f"cover-microneedling-collagen-{t}.jpg", quality=95)
+        fn(img, cy).save(OUT / f"cover-microneedling-{name}-{t}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-microneedling-*.jpg")))
 
 
