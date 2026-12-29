@@ -97,7 +97,7 @@ def t_over30(img, cy):
 
 # (name, frame time, title function, title centre y)
 OPTIONS = [
-    ("over30", "0.3", t_over30, 830),
+    ("over30", "0.3", t_over30, 860),
     ("how-much", "0.3", title, 930),
     ("how-much", "9.0", title, 930),
     ("400", "0.3", t_400, 830),   # higher: keeps "more collagen?" off her face
@@ -114,6 +114,14 @@ def main(frames):
         old.unlink()
     for name, t, fn, cy in OPTIONS:
         img = Image.open(frames / f"full_{t}.png").convert("RGB")
+        if name == "over30":
+            # user note: crop Elena's bun out of the feed view. Zoom 1.10 so
+            # source y 425 (her bangs) lands on the grid's top edge (y 285).
+            z = 1.10
+            y0 = 425 - 285 / z
+            x0 = (W - W / z) / 2
+            img = img.crop((round(x0), round(y0), round(x0 + W / z), round(y0 + H / z)))
+            img = img.resize((W, H), Image.LANCZOS)
         img = bright(img, dim=0.82)   # a touch darker so the white title reads (no shadow)
         fn(img, cy).save(OUT / f"cover-microneedling-{name}-{t}.jpg", quality=95)
     print("wrote", sorted(p.name for p in OUT.glob("cover-microneedling-*.jpg")))
