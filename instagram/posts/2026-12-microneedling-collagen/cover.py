@@ -90,15 +90,14 @@ def t_over30(img, cy):
     """over 30? / this is for you.  - user note: "over 30?" in italics,
     "this is for you." upright (not italic)."""
     base = cy + 240 * 0.345
-    line(img, base, "Over 30?", ITA, 250)
-    line(img, base + 140, "This is for you.", REG, 130)
+    line(img, base, "OVER 30?", ITA, 250)
+    line(img, base + 112, "This is for you.", REG, 130)   # tightened (was +140)
     return img
 
 
 # (name, frame time, title function, title centre y)
 OPTIONS = [
     ("over30", "0.3", t_over30, 830),
-    ("over30", "1.5", t_over30, 860),
     ("how-much", "0.3", title, 930),
     ("how-much", "9.0", title, 930),
     ("400", "0.3", t_400, 830),   # higher: keeps "more collagen?" off her face
