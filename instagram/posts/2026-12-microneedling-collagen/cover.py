@@ -87,17 +87,17 @@ def t_glow(img, cy):
 
 
 def t_over30(img, cy):
-    """OVER 30? / this is for you.  - user's wording"""
-    base = cy + 250 * 0.345
-    line(img, base, "OVER 30?", REG, 250)
-    line(img, base + 135, "this is for you.", ITA, 135)
+    """over 30? / this is for you.  - user note: "over 30?" in italics,
+    "this is for you." upright (not italic)."""
+    base = cy + 240 * 0.345
+    line(img, base, "over 30?", ITA, 250)
+    line(img, base + 140, "this is for you.", REG, 130)
     return img
 
 
 # (name, frame time, title function, title centre y)
 OPTIONS = [
     ("over30", "0.3", t_over30, 830),
-    ("over30", "9.0", t_over30, 900),
     ("over30", "1.5", t_over30, 860),
     ("how-much", "0.3", title, 930),
     ("how-much", "9.0", title, 930),
